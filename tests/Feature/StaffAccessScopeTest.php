@@ -25,6 +25,8 @@ class StaffAccessScopeTest extends TestCase
 
     public function test_admin_grants_and_revokes_a_scoped_request_access(): void
     {
+        Carbon::setTestNow('2026-11-03 12:00:00');
+
         $course = Course::create(['name' => 'Curso QA', 'code' => 'QA']);
         $student = User::create(['name' => 'Aluno', 'email' => 'student@example.test', 'cpf' => '90000002001', 'phone' => '81900002001', 'matricula' => 'QA02001', 'birthday' => '2000-01-01', 'password' => 'secret', 'role' => 'student', 'course_id' => $course->id]);
         $type = TypeRequest::create(['name' => 'Tipo QA']);

@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import Link from "next/link";
+import Image from "next/image";
 import { 
   Users, FileText, LayoutDashboard, 
   AlertTriangle, Clock, Loader2, 
@@ -100,8 +101,8 @@ export default function DashboardPage() {
       
       {/* Sidebar */}
       <aside className="hidden md:flex w-64 bg-[#004d40] text-white flex-col p-6 shadow-lg shrink-0">
-        <h1 className="text-2xl font-bold mb-4 flex items-center gap-2 truncate">
-          <LayoutDashboard size={24} /> Chat Request
+        <h1 className="text-lg font-bold mb-4 flex items-center gap-3 truncate">
+          <Image src="/mascote-chat-request.png" alt="" width={38} height={38} /> Chat Request
         </h1>
         <p className="text-xs opacity-60 mb-8 uppercase tracking-widest">Painel Administrativo</p>
         
@@ -167,6 +168,12 @@ export default function DashboardPage() {
 
       {/* Conteúdo Principal */}
       <main className="flex-1 p-6 md:p-10 w-full min-w-0">
+        <nav aria-label="Atalhos administrativos" className="mb-5 flex gap-2 overflow-x-auto md:hidden">
+          <Link href="/dashboard/admin" className="shrink-0 rounded-lg border border-[#D9E2DA] bg-white px-3 py-2 text-sm font-semibold text-[#0B4A39]">Visão geral</Link>
+          <Link href="/requests" className="shrink-0 rounded-lg border border-[#D9E2DA] bg-white px-3 py-2 text-sm font-semibold text-[#0B4A39]">Requerimentos</Link>
+          {userRole === 'admin' && <Link href="/dashboard/admin/queue" className="shrink-0 rounded-lg border border-[#D9E2DA] bg-white px-3 py-2 text-sm font-semibold text-[#0B4A39]">Fila</Link>}
+          {userRole === 'staff' && <Link href="/dashboard/admin/types" className="shrink-0 rounded-lg border border-[#D9E2DA] bg-white px-3 py-2 text-sm font-semibold text-[#0B4A39]">Configurações</Link>}
+        </nav>
         
         {userRole === 'staff' ? (
           /* --- VISÃO DO STAFF (TI) --- */
@@ -261,7 +268,7 @@ export default function DashboardPage() {
             </div>
 
             {stats.atrasados > 0 && (
-              <div className="bg-red-50 border-l-4 border-red-500 p-6 rounded-r-xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 animate-pulse">
+              <div className="mb-6 flex flex-col items-center justify-between gap-4 rounded-xl border border-red-200 bg-red-50 p-6 text-red-900 shadow-sm sm:flex-row">
                 <div className="flex items-center gap-4">
                   <div className="bg-red-100 p-3 rounded-full text-red-600">
                     <AlertTriangle size={32} />

@@ -177,7 +177,7 @@ class RequestController extends Controller
         }
 
         $validated = $request->validate([
-            'type_id' => ['required', 'uuid', 'exists:type_requests,id'],
+            'type_id' => ['required', 'uuid', Rule::exists('type_requests', 'id')->where('active', true)],
             'subject' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:10000'],
             'form_schema_version_id' => ['nullable', 'uuid', 'exists:form_schema_versions,id'],
@@ -425,7 +425,7 @@ class RequestController extends Controller
         }
 
         $validated = $request->validate([
-            'type_id' => ['required', 'uuid', 'exists:type_requests,id'],
+            'type_id' => ['required', 'uuid', Rule::exists('type_requests', 'id')->where('active', true)],
             'subject' => ['required', 'string', 'max:255'],
             'enrollment_id' => ['nullable', 'uuid'],
         ]);

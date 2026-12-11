@@ -13,6 +13,7 @@ type KnowledgeArticle = {
   category: string | null;
   source_reference: string | null;
   published_at: string | null;
+  related_services?: { id: string; name: string }[];
 };
 
 export default function StudentKnowledgePage() {
@@ -108,6 +109,7 @@ export default function StudentKnowledgePage() {
             </div>
             <h2 className="mt-2 text-lg font-bold leading-snug text-slate-900 sm:text-xl">{article.title}</h2>
             <p className="mt-2 leading-7 text-slate-700">{article.summary}</p>
+            {article.related_services?.length ? <div className="mt-3"><h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">Serviços relacionados</h3><ul className="mt-2 flex flex-wrap gap-2">{article.related_services.map((service) => <li key={service.id} className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-950">{service.name}</li>)}</ul></div> : null}
             <details className="group mt-4 border-t border-slate-100 pt-3">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-semibold text-emerald-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 [&::-webkit-details-marker]:hidden">
                 <span>Consultar orientação completa</span><span aria-hidden="true" className="text-xl transition-transform group-open:rotate-45">+</span>

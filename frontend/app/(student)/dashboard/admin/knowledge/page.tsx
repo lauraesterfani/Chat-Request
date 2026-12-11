@@ -26,6 +26,16 @@ interface KnowledgeArticleVersion {
   publication_confirmed_at: string | null;
   published_at: string | null;
   created_at: string;
+  related_service_ids: string[] | null;
+  related_form_fields: RelatedField[] | null;
+  related_template_ids: string[] | null;
+}
+
+interface RelatedField { type_request_id: string; field_key: string }
+interface EditorOptions {
+  services: { id: string; name: string }[];
+  fields: { type_request_id: string; type_name: string; key: string; label: string }[];
+  templates: { id: string; title: string; sector: string; is_active: boolean }[];
 }
 
 interface KnowledgeArticle {
@@ -46,6 +56,9 @@ interface KnowledgeArticle {
   can_publish: boolean;
   created_at: string;
   updated_at: string;
+  related_service_ids: string[] | null;
+  related_form_fields: RelatedField[] | null;
+  related_template_ids: string[] | null;
 }
 
 interface ArticlePage {
@@ -62,6 +75,9 @@ interface ArticleForm {
   category: string;
   audience: ArticleAudience;
   source_reference: string;
+  related_service_ids: string[];
+  related_form_fields: RelatedField[];
+  related_template_ids: string[];
 }
 
 const blankForm: ArticleForm = {
@@ -71,6 +87,9 @@ const blankForm: ArticleForm = {
   category: "",
   audience: "public",
   source_reference: "",
+  related_service_ids: [],
+  related_form_fields: [],
+  related_template_ids: [],
 };
 
 const statusLabels: Record<ArticleStatus, string> = {
@@ -116,6 +135,7 @@ export default function KnowledgeArticlesPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [publicationConfirmed, setPublicationConfirmed] = useState(false);
+  const [editorOptions, setEditorOptions] = useState<EditorOptions>({ services: [], fields: [], templates: [] });
 
   const loadArticles = useCallback(async (targetPage = page) => {
     setLoading(true);
@@ -160,6 +180,17 @@ export default function KnowledgeArticlesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, statusFilter]);
 
+  useEffect(() => {
+    const token = sessionStorage.getItem("jwt_token");
+    if (!token) return;
+    void fetch("/api/admin/knowledge-articles/editor-options", {
+      headers: { Accept: "application/json", Authorization: `Bearer ${token}` }, cache: "no-store",
+    }).then(async (response) => {
+      if (!response.ok) throw new Error("Não foi possível carregar as opções de vínculo.");
+      setEditorOptions(await response.json() as EditorOptions);
+    }).catch((reason) => setError(reason instanceof Error ? reason.message : "Não foi possível carregar as opções de vínculo."));
+  }, []);
+
   const startNew = () => {
     setArticle(null);
     setForm(blankForm);
@@ -178,6 +209,9 @@ export default function KnowledgeArticlesPage() {
       category: selected.category ?? "",
       audience: selected.audience,
       source_reference: selected.source_reference ?? "",
+      related_service_ids: selected.related_service_ids ?? [],
+      related_form_fields: selected.related_form_fields ?? [],
+      related_template_ids: selected.related_template_ids ?? [],
     });
     setError("");
     setNotice("");
@@ -218,6 +252,9 @@ export default function KnowledgeArticlesPage() {
           category: form.category.trim() || null,
           audience: form.audience,
           source_reference: form.source_reference.trim() || null,
+          related_service_ids: form.related_service_ids,
+          related_form_fields: form.related_form_fields,
+          related_template_ids: form.related_template_ids,
           status,
           ...(status === "published" ? { publication_confirmed: publicationConfirmed } : {}),
         }),
@@ -255,7 +292,7 @@ export default function KnowledgeArticlesPage() {
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#004d40] text-white"><BookOpen size={20} aria-hidden="true" /></span>
               <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-800">Conteúdo institucional</p>
-                <h1 className="truncate text-xl font-bold text-slate-950 sm:text-2xl">Base de conhecimento</h1>
+                <h1 className="text-lg font-bold leading-tight text-slate-950 sm:text-2xl">Base de conhecimento</h1>
               </div>
             </div>
           </div>
@@ -362,6 +399,7 @@ export default function KnowledgeArticlesPage() {
                     <p className="mt-1 text-xs text-slate-600">{versionEventLabels[version.event] ?? version.event} · {audienceLabels[version.audience]}{version.category ? ` · ${version.category}` : ""}</p>
                     <p className="mt-1 text-xs text-slate-600">Autor: {version.created_by_name ?? "Registro legado sem autoria identificada"} · Ação: {version.acted_by_name ?? "não identificada"}{version.reviewed_by_name ? ` · Revisão/publicação: ${version.reviewed_by_name}` : ""}</p>
                     {version.source_reference && <p className="mt-1 break-words text-xs text-slate-600">Referência informada: {version.source_reference}</p>}
+                    {(version.related_service_ids?.length || version.related_form_fields?.length || version.related_template_ids?.length) ? <p className="mt-1 text-xs text-slate-600">Vínculos preservados nesta versão: {version.related_service_ids?.length ?? 0} serviço(s), {version.related_form_fields?.length ?? 0} campo(s), {version.related_template_ids?.length ?? 0} resposta(s) pronta(s).</p> : null}
                     <details className="mt-2 rounded-lg bg-slate-50 px-3 py-2">
                       <summary className="min-h-10 cursor-pointer py-2 text-xs font-semibold text-emerald-900 focus-visible:outline-emerald-700">Ver conteúdo desta versão</summary>
                       <div className="space-y-2 pb-2 text-sm leading-6 text-slate-700">
@@ -405,6 +443,26 @@ export default function KnowledgeArticlesPage() {
                 <input maxLength={255} value={form.source_reference} onChange={(event) => setForm({ ...form, source_reference: event.target.value })} aria-describedby="article-source-help" className="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus-visible:outline-emerald-700" />
                 <span id="article-source-help" className="mt-1 block text-xs leading-5 text-slate-600">Referência informativa; o texto não comprova aprovação institucional. A publicação depende de uma confirmação explícita de revisão.</span>
               </label>
+
+              <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4">
+                <legend className="px-1 text-sm font-semibold text-slate-800">Relacionar orientação</legend>
+                <p className="text-xs leading-5 text-slate-600">Os vínculos ficam registrados no histórico de versões. Eles não publicam nem alteram serviços ou respostas.</p>
+                <div>
+                  <h3 className="mb-2 text-sm font-medium text-slate-800">Serviços</h3>
+                  {editorOptions.services.length === 0 ? <p className="text-xs text-slate-500">Nenhum serviço ativo disponível.</p> : <ul className="grid gap-2 sm:grid-cols-2">{editorOptions.services.map((service) => <li key={service.id}><label className="flex min-h-10 items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-800"><input type="checkbox" checked={form.related_service_ids.includes(service.id)} onChange={(event) => setForm({ ...form, related_service_ids: event.target.checked ? [...form.related_service_ids, service.id] : form.related_service_ids.filter((id) => id !== service.id) })} className="mt-0.5 size-4 accent-emerald-800" /><span>{service.name}</span></label></li>)}</ul>}
+                </div>
+                <div>
+                  <h3 className="mb-2 text-sm font-medium text-slate-800">Campos dos formulários publicados</h3>
+                  {editorOptions.fields.length === 0 ? <p className="text-xs text-slate-500">Nenhum campo publicado disponível.</p> : <ul className="grid gap-2 sm:grid-cols-2">{editorOptions.fields.map((field) => {
+                    const checked = form.related_form_fields.some((item) => item.type_request_id === field.type_request_id && item.field_key === field.key);
+                    return <li key={`${field.type_request_id}:${field.key}`}><label className="flex min-h-10 items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-800"><input type="checkbox" checked={checked} onChange={(event) => setForm({ ...form, related_form_fields: event.target.checked ? [...form.related_form_fields, { type_request_id: field.type_request_id, field_key: field.key }] : form.related_form_fields.filter((item) => item.type_request_id !== field.type_request_id || item.field_key !== field.key) })} className="mt-0.5 size-4 accent-emerald-800" /><span>{field.type_name} · {field.label}</span></label></li>;
+                  })}</ul>}
+                </div>
+                <div>
+                  <h3 className="mb-2 text-sm font-medium text-slate-800">Respostas pré-configuradas</h3>
+                  {editorOptions.templates.length === 0 ? <p className="text-xs text-slate-500">Nenhuma resposta disponível para seu perfil.</p> : <ul className="grid gap-2 sm:grid-cols-2">{editorOptions.templates.map((template) => <li key={template.id}><label className="flex min-h-10 items-start gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-800"><input type="checkbox" checked={form.related_template_ids.includes(template.id)} onChange={(event) => setForm({ ...form, related_template_ids: event.target.checked ? [...form.related_template_ids, template.id] : form.related_template_ids.filter((id) => id !== template.id) })} className="mt-0.5 size-4 accent-emerald-800" /><span>{template.title} <span className="text-xs text-slate-500">({template.sector}{template.is_active ? " · ativa" : " · inativa"})</span></span></label></li>)}</ul>}
+                </div>
+              </fieldset>
 
               {article && <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">Última alteração: {new Date(article.updated_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}. Salvar uma nova revisão mantém a última versão publicada visível até uma nova publicação ou desativação.</p>}
 

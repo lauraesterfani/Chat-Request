@@ -4,7 +4,7 @@ Esta matriz separa evidência técnica local de decisões institucionais. O esta
 
 ## Decisão para o escopo MVP
 
-Para demonstração local com dados sintéticos, o estado é **candidato a MVP**, com regressão Laravel atual aprovada (183 testes/1.347 assertions) e TypeScript validado. O roteiro e as exclusões estão em [`ESCOPO_MVP.md`](ESCOPO_MVP.md). O NO-GO abaixo se refere a produção ou operação com dados reais, não à validação local do MVP.
+Para demonstração local com dados sintéticos, o estado é **candidato a MVP**, com regressão Laravel local aprovada (189 testes/1.392 assertions) e TypeScript validado. O roteiro e as exclusões estão em [`ESCOPO_MVP.md`](ESCOPO_MVP.md). O NO-GO abaixo se refere a produção ou operação com dados reais, não à validação local do MVP.
 
 | Critério | Estado técnico | Evidência concreta | Decisão responsável | Bloqueio ou pendência |
 | --- | --- | --- | --- | --- |

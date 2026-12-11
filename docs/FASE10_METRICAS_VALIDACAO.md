@@ -50,3 +50,9 @@ As capturas da rodada estão em `frontend/test-results/metrics-dashboard-painel-
 - Os filtros suportam os setores codificados atualmente. A lista oficial e as métricas institucionais requerem validação da gestão.
 - Não foram definidos prazos, metas, regras de desempenho individual ou critérios de anonimato.
 - Ainda faltam testes manuais de teclado, zoom e leitor de tela; Axe e revisão visual em Chromium não substituem validação assistiva.
+
+## Revalidação local em 03/11/2026
+
+- `php artisan test --filter='MetricsTest|MetricExportTest'`: **17 testes passaram, 128 assertions**.
+- `metrics-dashboard.spec.ts` e `notifications-satisfaction.spec.ts`: **6/6 passaram** em Chromium desktop/mobile. Cobrem filtros, estados vazio/erro, exportação simulada pela UI e convite/filtro de satisfação; geração e autorização dos arquivos são cobertas pelos testes Laravel.
+- A validação não resolve as definições institucionais pendentes sobre elegibilidade da satisfação, metas ou interpretação de indicadores.

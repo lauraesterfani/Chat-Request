@@ -6,12 +6,17 @@ test.describe("fluxo setorial integrado", () => {
   test.skip(!process.env.CHAT_REQUEST_INTEGRATION_QA, "Requer API Laravel e banco de teste isolado com seeders de desenvolvimento.");
   test.setTimeout(60_000);
 
-  test("coordenação abre anexo privado e utiliza resposta do próprio setor", async ({ page, request }) => {
+  test("coordenação abre anexo privado e utiliza resposta do próprio setor", async ({ page, request }, testInfo) => {
     const errors: string[] = [];
     const failedRequests: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("requestfailed", (failed) => {
-      if (failed.url().includes("/api/")) failedRequests.push(`${failed.method()} ${failed.url()}`);
+      const failure = failed.failure()?.errorText;
+      // A navigation can cancel an image request after its preview loaded.
+      // That browser lifecycle cancellation is expected; other network errors fail the flow.
+      if (failed.url().includes("/api/") && failure !== "net::ERR_ABORTED") {
+        failedRequests.push(`${failed.method()} ${failed.url()}: ${failure ?? "erro desconhecido"}`);
+      }
     });
 
     const password = process.env.CHAT_REQUEST_QA_PASSWORD;
@@ -39,7 +44,12 @@ test.describe("fluxo setorial integrado", () => {
 
     const creation = await request.post("/api/requests", {
       headers: { Authorization: `Bearer ${studentToken}` },
-      data: { type_id: type!.id, subject: "Validação visual de anexo", description: "Pedido fictício criado pelo teste de integração.", document_ids: [documentId] },
+      data: {
+        type_id: type!.id,
+        subject: `Validação visual de anexo ${testInfo.project.name}`,
+        description: "Pedido fictício criado pelo teste de integração.",
+        document_ids: [documentId],
+      },
     });
     expect(creation.status()).toBe(201);
     const requestId = (await creation.json()).id as string;
@@ -56,8 +66,15 @@ test.describe("fluxo setorial integrado", () => {
     await page.getByRole("button", { name: "Acessar Painel" }).click();
     await expect(page).toHaveURL(/dashboard\/coordenacao/);
     await expect(page.getByRole("heading", { name: "Requerimentos da Coordenação" })).toBeVisible();
+    const coordinationDocumentResponse = page.waitForResponse((response) =>
+      response.url().includes(`/api/requests/${requestId}/documents/${documentId}`),
+    );
     await page.locator(`a[href="/requests/visualizar/${requestId}"]`).click();
     const coordinationPreview = page.getByRole("img", { name: /mascote.png/ });
+    await expect(coordinationPreview).toBeVisible();
+    const coordinationDocument = await coordinationDocumentResponse;
+    expect(coordinationDocument.status(), `Anexo indisponível para coordenação: HTTP ${coordinationDocument.status()}`).toBe(200);
+    expect(coordinationDocument.headers()["content-type"]).toContain("image/png");
     await expect.poll(async () => coordinationPreview.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBeTruthy();
 
     await page.goto("/dashboard/admin/response-templates");
@@ -71,10 +88,16 @@ test.describe("fluxo setorial integrado", () => {
     await dialog.getByRole("button", { name: "Salvar resposta" }).click();
     await expect(page.getByText(`Coordenação QA ${requestId.slice(0, 8)}`)).toBeVisible();
 
+    const studentDocumentResponse = page.waitForResponse((response) =>
+      response.url().includes(`/api/requests/${requestId}/documents/${documentId}`),
+    );
     await page.goto(`/requests/acesso/${requestId}`);
     await expect(page.getByRole("heading", { name: "Documentos Anexados" })).toBeVisible();
     const preview = page.getByRole("img", { name: /mascote.png/ });
     await expect(preview).toBeVisible();
+    const studentDocument = await studentDocumentResponse;
+    expect(studentDocument.status(), `Anexo indisponível para o aluno: HTTP ${studentDocument.status()}`).toBe(200);
+    expect(studentDocument.headers()["content-type"]).toContain("image/png");
     await expect.poll(async () => preview.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBeTruthy();
     await expect(page.getByRole("option", { name: new RegExp(`Coordenação QA ${requestId.slice(0, 8)}`) }).first()).toBeAttached();
     expect(errors, errors.join("\n")).toEqual([]);

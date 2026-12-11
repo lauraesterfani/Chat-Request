@@ -76,9 +76,9 @@ export default function RequestChat({ requestId, status, canReply = true, templa
           {templates.map((template) => <option key={template.id} value={template.id}>{template.title}</option>)}
         </select>
       </label>}
-      <form onSubmit={send} className="mt-3 flex gap-2">
+      <form onSubmit={send} className="mt-3 grid grid-cols-1 gap-2 sm:flex">
       <textarea value={text} onChange={(event) => setText(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(event); } }} maxLength={2000} rows={2} aria-label="Mensagem" placeholder="Digite sua mensagem... (Enter envia, Shift+Enter quebra linha)" className="min-w-0 flex-1 resize-none rounded-xl border border-gray-200 p-3 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
-      <button disabled={sending || !text.trim()} className="self-end rounded-xl bg-emerald-700 px-4 py-3 text-xs font-bold text-white disabled:opacity-50">{sending ? "Enviando..." : "Enviar"}</button>
+      <button disabled={sending || !text.trim()} className="w-full justify-self-end rounded-xl bg-emerald-700 px-4 py-3 text-xs font-bold text-white disabled:opacity-50 sm:w-auto sm:self-end">{sending ? "Enviando..." : "Enviar"}</button>
       </form>
     </>}
     {error && <p role="alert" className="mt-2 text-xs text-red-600">{error}</p>}

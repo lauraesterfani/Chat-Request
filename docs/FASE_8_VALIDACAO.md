@@ -22,3 +22,9 @@ O núcleo de concessões temporárias e escopos está implementado. As autoriza�
 - Não existe perfil de administrador local de campus. A delegação continua restrita ao administrador institucional global sem escopos.
 
 Fase 8 está **validada tecnicamente, incluindo navegador/API real em desktop e mobile**. A implantação institucional ainda depende da matriz aprovada, dos vínculos oficiais e da revisão dos pedidos legados. A validação automatizada não substitui essa homologação nem autoriza uso em produção.
+
+## Revalidação sequencial em 03/11/2026
+
+- `scripts/run-phase8-access-e2e.sh`: 2/2 passaram em Chromium desktop/mobile, contra Laravel, SQLite e storage temporários isolados.
+- O fluxo repetido concedeu acesso agendado ao CRADT de teste para o Campus QA Norte, confirmou visibilidade limitada ao pedido desse campus, verificou HTTP 403 no detalhe do Campus QA Sul, revogou a concessão pela interface e confirmou fila vazia e novo HTTP 403 após recarregar.
+- O teste espera o início agendado da concessão (aproximadamente um minuto por projeto de navegador); o tempo de execução observado foi 1m42s. Nenhum erro inesperado de servidor ou rede foi reportado.

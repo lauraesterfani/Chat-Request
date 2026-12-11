@@ -4,8 +4,9 @@ import { useAuth } from "../context/AuthContext";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { HelpCircle, X, MessageSquare, FileText, CheckCircle, LogOut, ChevronDown, ShieldCheck, BookOpen } from "lucide-react";
+import { HelpCircle, X, MessageSquare, FileText, CheckCircle, LogOut, ChevronDown, ShieldCheck, BookOpen, ArrowLeft } from "lucide-react";
 import NotificationBell from "../../components/NotificationBell";
+import Image from "next/image";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
@@ -14,6 +15,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const [open, setOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const previousPathRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const currentPath = pathname;
+    return () => { previousPathRef.current = currentPath; };
+  }, [pathname]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -28,13 +35,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const administrativeRoles = ["admin", "staff", "cradt"];
   const isAdministrativeRole = administrativeRoles.includes(user?.role ?? "");
   const canManageSectorTemplates = pathname === "/dashboard/admin/response-templates" && user?.role === "coordenacao";
+  const isTeamPath = pathname.startsWith("/dashboard/");
   const isAdminOnlyPath =
     pathname === "/dashboard/admin" ||
     pathname.startsWith("/dashboard/admin/");
   const isAdminLayout = isAdministrativeRole;
 
   useEffect(() => {
-    if (isLoading || !isAuthenticated || !user) return;
+    if (isLoading) return;
+
+    if (!isAuthenticated || !user) {
+      router.replace(isTeamPath ? "/cradt-login" : "/login");
+      return;
+    }
 
     if (user.must_change_password) {
       router.replace('/change-password');
@@ -44,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     if (isAdminOnlyPath && !isAdministrativeRole && !canManageSectorTemplates) {
       router.replace("/me");
     }
-  }, [canManageSectorTemplates, isAdminOnlyPath, isAdministrativeRole, isAuthenticated, isLoading, router, user]);
+  }, [canManageSectorTemplates, isAdminOnlyPath, isAdministrativeRole, isAuthenticated, isLoading, isTeamPath, router, user]);
 
   const handleLogoutClick = () => {
     logout();
@@ -55,24 +68,43 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     }
   };
 
+  const handleBackClick = () => {
+    if (previousPathRef.current) router.back();
+    else router.push(user?.role === "coordenacao" ? "/dashboard/coordenacao" : isAdministrativeRole ? "/dashboard/admin" : "/me");
+  };
+
+  if (isLoading) {
+    return <main id="conteudo-principal" tabIndex={-1} className="flex min-h-[45vh] items-center justify-center px-5 text-center text-sm text-slate-600" role="status">Verificando seu acesso…</main>;
+  }
+
+  if (!isAuthenticated || !user) {
+    const loginHref = isTeamPath ? "/cradt-login" : "/login";
+    return <main id="conteudo-principal" tabIndex={-1} className="flex min-h-[45vh] items-center justify-center px-5 text-center">
+      <div className="max-w-md rounded-2xl border border-[#D9E2DA] bg-white p-6 shadow-sm">
+        <h1 className="text-xl font-semibold text-[#28372F]">Entre para continuar</h1>
+        <p className="mt-2 text-sm leading-6 text-[#52635A]">Esta área é acessível somente após entrar com uma conta autorizada.</p>
+        <Link href={loginHref} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-[#0B4A39] px-5 text-sm font-semibold text-white hover:bg-[#247451]">Ir para o acesso</Link>
+      </div>
+    </main>;
+  }
+
   return (
-    <div className="bg-[#fcfcfc] min-h-screen antialiased font-sans text-slate-700">
+    <div className="app-shell min-h-screen antialiased font-sans text-slate-800">
 
       {/* 🔹 NAVBAR CONDICIONAL */}
       <header
-        className={`w-full px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-between gap-2 border-b ${isAdminLayout
-            ? "bg-[#004d40] text-white border-[#004d40]" // Admin/Staff → azul escuro
-            : "bg-[#004d40] text-white border-[#004d40]" // Aluno → branco
-          }`}
+        className="app-header flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-8"
       >
         {/* Logo / Título */}
-        <Link
-          href={isAdminLayout ? "/dashboard/admin" : "/me"}
-          className={`shrink-0 tracking-tighter hover:opacity-80 transition-opacity ${isAdminLayout ? "text-lg sm:text-2xl font-bold" : "text-xl sm:text-3xl font-bold text-white"
-            }`}
-        >
-          {isAdminLayout ? <><span className="sm:hidden">Painel Admin</span><span className="hidden sm:inline">Painel Administrativo</span></> : "Chat Request"}
+        <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+        <Link href={isAdminLayout ? "/dashboard/admin" : "/me"} className="app-brand shrink-0 hover:opacity-90 transition-opacity">
+          <Image src="/mascote-chat-request.png" alt="" width={38} height={38} priority />
+          <span className="grid leading-tight"><strong>{isAdminLayout ? "Chat Request" : "Chat Request"}</strong>{isAdminLayout && <span className="text-xs font-normal text-emerald-100">Painel Administrativo</span>}</span>
         </Link>
+        {!(["/me", "/dashboard/admin", "/dashboard/coordenacao"].includes(pathname)) && <button type="button" onClick={handleBackClick} className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-lg border border-white/25 px-2 text-sm font-semibold text-white hover:bg-white/10 sm:gap-2 sm:px-3" aria-label="Voltar à página anterior">
+          <ArrowLeft size={17} aria-hidden="true" /><span className="hidden sm:inline">Voltar</span>
+        </button>}
+        </div>
 
         {isAuthenticated && user && (
           <div className="flex min-w-0 items-center gap-1 sm:gap-4">
@@ -95,11 +127,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 aria-label="Abrir menu da conta"
                 aria-expanded={open}
                 onClick={() => setOpen(!open)}
-                className="flex min-h-11 min-w-0 items-center gap-1 font-bold text-sm sm:gap-2 sm:text-lg group"
+                className="flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-2 font-semibold text-sm text-white hover:bg-white/10 sm:px-3 group"
               >
                 {/* Nome do usuário: branco se admin/staff ou rota /request, verde se aluno */}
-                <span className="max-w-16 truncate text-white sm:hidden" title={user.name}>{user.name.split(" ")[0]}</span>
-                <span className="hidden max-w-48 truncate text-white sm:inline" title={user.name}>{user.name}</span>
+                <span className="max-w-36 truncate text-white sm:max-w-48" title={user.name}>{user.name.split(" ")[0]}</span>
                 <ChevronDown
                   size={20}
                   className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}
@@ -113,10 +144,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   {/* 🔹 Botão de Sair Menor e Vermelho */}
                   <button
                     onClick={handleLogoutClick}
-                    className="p-2 text-[#108542] hover:bg-green-50 rounded-xl transition-all duration-200 active:scale-95 flex items-center justify-center"
-                    title="Sair do Sistema"
+                    className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-700 hover:bg-emerald-50 transition-all duration-200"
+                    title="Sair do sistema"
                    >
                    <LogOut size={18} />
+                   Sair
                   </button>
                 </div>
               )}
@@ -126,7 +158,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </header>
 
       {/* 🔹 CONTEÚDO */}
-      <main id="conteudo-principal" tabIndex={-1} className="max-w-7xl mx-auto p-4 sm:p-6">{children}</main>
+      <main id="conteudo-principal" tabIndex={-1} className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">{children}</main>
 
       {/* 🔹 MODAL DE AJUDA (somente aluno) */}
       {!isAdminLayout && isHelpOpen && (

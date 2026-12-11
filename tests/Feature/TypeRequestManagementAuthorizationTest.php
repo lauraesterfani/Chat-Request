@@ -36,6 +36,14 @@ class TypeRequestManagementAuthorizationTest extends TestCase
         ])->assertOk()
             ->assertJsonPath('duplicate_window_days', null)
             ->assertJsonPath('requires_decision', true);
+
+        $this->actingAs($cradt, 'staff_admins')->putJson('/api/type-requests/'.$created['id'], [
+            'name' => 'Tipo gerenciado por CRADT',
+            'active' => false,
+        ])->assertOk()->assertJsonPath('active', false);
+        $this->getJson('/api/type-requests')->assertOk()->assertJsonMissing(['id' => $created['id']]);
+        $this->actingAs($cradt, 'staff_admins')->getJson('/api/admin/type-requests')
+            ->assertOk()->assertJsonFragment(['id' => $created['id'], 'active' => false]);
     }
 
     public function test_technical_staff_cannot_manage_academic_service_types(): void

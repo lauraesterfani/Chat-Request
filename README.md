@@ -38,6 +38,10 @@ Após `php artisan migrate --seed` em ambiente `local` ou `testing`, as contas f
 
 Essas contas servem somente para validar fluxos. O suporte técnico não recebe acesso acadêmico automaticamente.
 
+Em `APP_ENV=local`, `php artisan migrate --seed` cria 33 opções de serviço e entradas de catálogo de demonstração com base nos itens do formulário de referência, além de janelas fictícias. Dois serviços aparecem no catálogo como externos, com orientação para o Protocolo Geral, e não entram no formulário de envio digital; os outros 31 podem ser testados no Chat Request. O catálogo e o formulário avisam que nomes, canais, público e períodos são dados de demonstração e não regras institucionais aprovadas. Os 15 tipos-base permanecem no seeder geral; as opções adicionais e as janelas só são criadas localmente. Tipos compostos antigos são mantidos ativos quando há rascunhos abertos para preservar esse trabalho. Esse fixture não é executado em `testing` ou `production`.
+
+O frontend tem seu manifesto e lockfile canônicos em `frontend/`; instale e execute comandos Node nesse diretório. Os antigos `package.json` e `package-lock.json` da raiz eram configurações duplicadas sem uso pelo CI ou pelo fluxo documentado e foram removidos para evitar duas árvores de dependências divergentes.
+
 ### Anexos e respostas prontas
 
 Novos anexos são armazenados no disco privado e abertos pela API autenticada `GET /api/requests/{request}/documents/{document}`. O aluno acessa seus próprios anexos; a coordenação acessa os requerimentos do curso autorizado. Arquivos legados no disco público não são servidos pela API. Para migrá-los, faça backup e execute primeiro `php artisan documents:migrate-to-private` (simulação); use `--apply` somente em uma cópia autorizada após conferir o resultado.

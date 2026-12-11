@@ -50,7 +50,7 @@ class Phase7E2ESeeder extends Seeder
 
         $externalType = TypeRequest::updateOrCreate(
             ['name' => 'Serviço externo QA Fase 7'],
-            ['description' => 'Serviço fictício para verificar canal externo sem protocolo local.']
+            ['id' => 'f7000000-0000-4000-8000-000000000001', 'description' => 'Serviço fictício para verificar canal externo sem protocolo local.']
         );
         ServiceCatalogEntry::updateOrCreate(
             ['type_request_id' => $externalType->id],

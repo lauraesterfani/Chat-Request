@@ -16,8 +16,8 @@ class UserSeeder extends Seeder
         }
 
         foreach ([
-            ['email' => 'qa.student.tsi@example.test', 'name' => 'Aluno TSI de Teste', 'cpf' => '90000009991', 'matricula' => '20241TSIIG001', 'course' => 'TSI-2025'],
-            ['email' => 'qa.student.adm@example.test', 'name' => 'Aluno ADM de Teste', 'cpf' => '90000009995', 'matricula' => '20241ADMIG002', 'course' => 'ADM'],
+            ['email' => 'qa.student.tsi@example.test', 'name' => 'Aluno TSI de Teste', 'cpf' => '90000990001', 'matricula' => '20241TSIIG001', 'course' => 'TSI-2025'],
+            ['email' => 'qa.student.adm@example.test', 'name' => 'Aluno ADM de Teste', 'cpf' => '90000990002', 'matricula' => '20241ADMIG002', 'course' => 'ADM'],
         ] as $account) {
             User::updateOrCreate(['email' => $account['email']], [
                 'name' => $account['name'],

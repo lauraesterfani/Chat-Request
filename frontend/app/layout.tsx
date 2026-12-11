@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Atkinson_Hyperlegible } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers'; // 1. Importe o provedor
 
-const inter = Inter({ subsets: ['latin'] });
+const atkinson = Atkinson_Hyperlegible({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-atkinson', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'Chat Request',
@@ -17,9 +17,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-br">
-      <body className={inter.className}>
+      <body className={atkinson.variable}>
         <Providers>
-          <a className="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+          <nav aria-label="Acessibilidade" className="sr-only">
+            <a className="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+          </nav>
           {children}
         </Providers>
       </body>

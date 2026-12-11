@@ -16,8 +16,10 @@ class ServiceCatalogTest extends TestCase
     {
         $published = TypeRequest::create(['name' => 'Declaração QA', 'description' => 'Descrição fictícia', 'requires_document' => true, 'document_instructions' => 'Anexo fictício']);
         $draft = TypeRequest::create(['name' => 'Serviço rascunho']);
+        $inactive = TypeRequest::create(['name' => 'Serviço inativo', 'active' => false]);
         ServiceCatalogEntry::create(['type_request_id' => $published->id, 'channel' => 'digital', 'status' => 'published', 'published_at' => now()]);
         ServiceCatalogEntry::create(['type_request_id' => $draft->id, 'channel' => 'digital', 'status' => 'draft']);
+        ServiceCatalogEntry::create(['type_request_id' => $inactive->id, 'channel' => 'digital', 'status' => 'published', 'published_at' => now()]);
 
         $this->getJson('/api/service-catalog?q=Declaração')->assertOk()
             ->assertJsonPath('0.name', 'Declaração QA')->assertJsonPath('0.documentation.required', true)

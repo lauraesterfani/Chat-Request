@@ -21,6 +21,6 @@ class ExampleTest extends TestCase
     {
         $this->getJson('/api/health')
             ->assertOk()
-            ->assertExactJson(['status' => 'ok']);
+            ->assertExactJson(['status' => 'ok', 'demo_mode' => false]);
     }
 }

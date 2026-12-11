@@ -66,6 +66,6 @@ fi
 PLAYWRIGHT_BASE_URL="http://127.0.0.1:$frontend_port" \
 PLAYWRIGHT_EXTERNAL_SERVERS=1 \
 PHASE8_API_ORIGIN="http://127.0.0.1:$api_port" \
-npx playwright test e2e/phase8-access-api-flow.spec.ts --workers=1 --reporter=line
+npx playwright test e2e/phase8-access-api-flow.spec.ts --workers=1 --reporter=line "$@"
 
 echo "Banco isolado e logs temporários: $test_root"

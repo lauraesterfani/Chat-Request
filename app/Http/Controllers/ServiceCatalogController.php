@@ -13,6 +13,7 @@ class ServiceCatalogController extends Controller
         $data = $request->validate(['q' => ['nullable', 'string', 'max:80'], 'category' => ['nullable', 'string', 'max:100']]);
         $entries = ServiceCatalogEntry::query()->with('typeRequest:id,name,description,requires_document,document_instructions')
             ->where('status', 'published')
+            ->whereHas('typeRequest', fn ($type) => $type->where('active', true))
             ->when($data['category'] ?? null, fn ($query, $category) => $query->where('category', $category))
             ->when($data['q'] ?? null, function ($query, $term): void {
                 $query->whereHas('typeRequest', fn ($types) => $types->where('name', 'like', "%{$term}%")->orWhere('description', 'like', "%{$term}%"));

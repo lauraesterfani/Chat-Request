@@ -19,5 +19,9 @@ class DatabaseSeeder extends Seeder
         if (app()->environment(['local', 'testing'])) {
             $this->call([UserSeeder::class, StaffAdminSeeder::class, ResponseTemplateSeeder::class]);
         }
+
+        if (app()->environment('local')) {
+            $this->call(DevDataSeeder::class);
+        }
     }
 }

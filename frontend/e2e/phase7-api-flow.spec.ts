@@ -68,13 +68,14 @@ test("envia e recarrega um requerimento usando API e banco isolados reais", asyn
   const typesResponse = await request.get(`${apiOrigin}/api/type-requests`, { headers: authHeaders });
   expect(typesResponse.ok()).toBeTruthy();
   const requestTypes = await typesResponse.json();
-  const externalType = requestTypes.find((type: { id: string; name: string }) => type.name === "Serviço externo QA Fase 7");
-  expect(externalType?.id).toBeTruthy();
+  // O serviço externo fica oculto na lista pública; use o identificador da
+  // fixture isolada para testar a validação contra envio digital.
+  const externalTypeId = "f7000000-0000-4000-8000-000000000001";
 
   const externalAttempt = await request.post(`${apiOrigin}/api/requests`, {
     headers: { ...authHeaders, "Idempotency-Key": "phase7-external-channel-0001" },
     data: {
-      type_id: externalType.id,
+      type_id: externalTypeId,
       subject: "Tentativa fictícia de canal externo",
       description: "A API deve orientar o canal oficial sem gerar requerimento local.",
     },

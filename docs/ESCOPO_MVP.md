@@ -19,11 +19,11 @@ Use somente as contas fictícias de desenvolvimento descritas no README. Não im
 
 ## Validação observada
 
-- Laravel: **183 testes e 1.347 assertions** passaram em SQLite isolado em 26/10/2026.
+- Laravel: **189 testes e 1.392 assertions** passaram em SQLite isolado na revalidação de 03/11/2026.
 - Fluxo principal de requerimentos: **16 testes e 106 assertions** passaram.
 - TypeScript: `npx tsc --noEmit` passou.
-- Pint: os 20 arquivos PHP tocados na validação da Fase 9 passaram na verificação direcionada; a verificação global ainda encontra 48 problemas de estilo em 209 arquivos.
-- Playwright e QA visual por fase estão registrados nos documentos de validação das Fases 9–12. Alguns cenários usam APIs simuladas e seis testes de browser foram ignorados por dependências externas; confira `docs/FASE_12_VALIDACAO.md`.
+- Pint: os arquivos PHP alterados nesta rodada passaram na verificação direcionada; a verificação global ainda encontra 44 problemas de estilo em 209 arquivos.
+- Playwright: a regressão geral passou com 64 testes e 8 skips condicionados a APIs isoladas. Os scripts reais complementares passaram na Fase 7 (4/4), Fase 8 (2/2) e fluxo setorial de anexo/template (2/2), cobrindo desktop e mobile. Consulte `docs/FASE_12_VALIDACAO.md`.
 - O ensaio de recuperação local passou com fixtures sintéticas. Ele não valida backup de produção.
 
 ## Fora do MVP local

@@ -81,15 +81,10 @@ export default function CradtLoginPage() {
 
 
   return (
-    <div className="min-h-screen w-full flex bg-[#fcfcfc] font-sans overflow-hidden">
+    <main id="conteudo-principal" tabIndex={-1} className="auth-page min-h-screen w-full flex bg-[#fcfcfc] font-sans overflow-hidden">
 
       {/* LADO ESQUERDO: DESTAQUE INSTITUCIONAL */}
-<div className="hidden lg:flex lg:w-[55%] relative flex-col justify-center items-center p-12 overflow-hidden">
-  <div className="absolute inset-0 bg-gradient-to-br from-green-900 to-[#15803d]">
-    <div className="absolute top-[-20%] left-[-10%] w-[700px] h-[700px] bg-green-500/20 rounded-full blur-[120px]"></div>
-    <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-emerald-400/20 rounded-full blur-[100px]"></div>
-    <div className="login-grid-pattern absolute inset-0"></div>
-  </div>
+<div className="login-brand-panel hidden lg:flex lg:w-[55%] relative flex-col justify-center items-center p-12 overflow-hidden">
 
   <div className="relative z-10 flex flex-col items-center text-center max-w-2xl animate-fade-in-up">
     <div className="w-80 h-80 relative mb-8 transform hover:scale-105 transition-transform duration-500">
@@ -97,19 +92,16 @@ export default function CradtLoginPage() {
         src="/mascote.png"
         alt="Mascote Estudante"
         fill
-        className="object-contain drop-shadow-2xl"
+        sizes="(min-width: 1024px) 320px, 1px"
+        className="object-contain"
         priority
       />
     </div>
 
     <div>
-      <div className="mb-6 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-100 text-xs font-medium uppercase tracking-wider">
-        Acesso Restrito
-      </div>
-
-      <h1 className="text-5xl font-bold text-white mb-6 leading-tight">
-        Gestão Acadêmica <br />
-        <span className="text-emerald-200">Eficiente e Segura.</span>
+      <h1 className="text-5xl font-semibold text-white mb-6 leading-tight">
+        Atendimento acadêmico <br />
+        <span className="text-emerald-100">com clareza.</span>
       </h1>
 
       <p className="text-emerald-50/90 text-lg leading-relaxed">
@@ -123,10 +115,10 @@ export default function CradtLoginPage() {
 
 
       {/* LADO DIREITO: FORMULÁRIO DE LOGIN */}
-      <div className="w-full lg:w-[40%] bg-white flex flex-col justify-center items-center px-8 md:px-16 lg:px-24 relative">
+      <div className="w-full lg:w-[45%] bg-white flex flex-col justify-center items-center px-8 md:px-16 lg:px-24 relative">
         <button
           onClick={() => router.push("/")}
-          className="absolute top-8 left-8 text-slate-400 hover:text-slate-600 transition-colors flex items-center gap-2"
+          className="absolute top-8 left-8 hidden min-h-11 text-slate-600 hover:text-slate-900 transition-colors items-center gap-2 lg:flex"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -142,7 +134,7 @@ export default function CradtLoginPage() {
         </button>
 
 
-        <Link href="/" className="absolute top-8 right-8 text-slate-400 hover:text-slate-600 transition-colors lg:hidden">
+        <Link href="/" className="absolute top-8 left-8 inline-flex min-h-11 items-center text-slate-600 hover:text-slate-900 transition-colors lg:hidden">
           Voltar
         </Link>
 
@@ -151,15 +143,16 @@ export default function CradtLoginPage() {
           <div className="mb-10">
             <div className="flex items-center gap-3 mb-6">
               
-              <span className="text-xl font-bold text-[#0f172a] tracking-tight">Chat Request <span className="font-normal text-slate-500"> </span></span>
+              <Image src="/mascote-chat-request.png" alt="" width={40} height={40} className="mascot-float" />
+              <span className="text-xl font-bold text-[#0f172a] tracking-tight">Chat Request</span>
             </div>
 
-            <h2 className="text-2xl font-bold text-[#0f172a]">Acesso Administrativo</h2>
+            <h1 className="text-2xl font-bold text-[#0f172a]">Acesso Administrativo</h1>
             <p className="text-slate-500 mt-2">Insira suas credenciais para continuar.</p>
           </div>
 
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded-r shadow-sm flex items-start gap-3">
+            <div className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 shadow-sm">
               <span>{error}</span>
             </div>
           )}
@@ -167,8 +160,10 @@ export default function CradtLoginPage() {
           <form onSubmit={handleLogin} className="space-y-5">
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">E-mail Institucional</label>
+              <label htmlFor="staff-email" className="block text-sm font-semibold text-slate-700 mb-1.5">E-mail Institucional</label>
               <input
+                id="staff-email"
+                name="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -179,9 +174,11 @@ export default function CradtLoginPage() {
 
             <div>
               <div className="flex justify-between items-center mb-1.5">
-                <label className="block text-sm font-semibold text-slate-700">Senha</label>
+                <label htmlFor="staff-password" className="block text-sm font-semibold text-slate-700">Senha</label>
               </div>
               <input
+                id="staff-password"
+                name="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -209,13 +206,13 @@ export default function CradtLoginPage() {
           </form>
 
           <div className="mt-8 pt-8 border-t border-slate-100 text-center">
-            <p className="text-xs text-slate-400">
+            <p className="text-sm text-slate-600">
               Problemas com acesso? Contate o suporte técnico.
             </p>
           </div>
 
         </div>
       </div>
-    </div>
+    </main>
   );
 }

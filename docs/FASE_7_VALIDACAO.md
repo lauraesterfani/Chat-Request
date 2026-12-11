@@ -30,7 +30,7 @@ O teste com API real usa SQLite e storage novos em `/tmp`, contas `.test` separa
 
 ## Pendências que dependem de confirmação institucional
 
-- A lista oficial contém 33 serviços no formulário de referência, mas apenas 15 tipos estão no seeder atual. Não foram ativados serviços adicionais porque o PDF não homologa disponibilidade, requisitos, canais nem regras para produção.
+- O PDF de referência contém 33 itens. `TypeRequestSeeder` mantém os 15 tipos base; `DevDataSeeder` só em `APP_ENV=local` constrói 33 opções fictícias correspondentes para o MVP. Isso não valida disponibilidade, requisitos, canais nem regras para uso fora da demonstração.
 - Não há decisão institucional fornecida sobre regras específicas de duplicidade por disciplina, semestre, via de documento ou finalidade. O modo padrão continua sendo aviso; nenhuma regra de bloqueio deve ser ativada sem homologação real.
 - Elegibilidade de pessoas graduadas/desvinculadas e serviços permitidos para cada situação não possui uma matriz oficial no repositório. O acesso ao próprio histórico é preservado; a elegibilidade para novos requerimentos precisa de decisão institucional.
 - O exercício API-backed `scripts/run-phase7-api-e2e.sh` envia e recarrega o detalhe com um PDF fictício em SQLite e storage temporários; o arquivo aparece vinculado no detalhe e na API. Limpeza e retenção de longo prazo continuam dependendo da política da Fase 9.
@@ -47,3 +47,10 @@ O teste com API real usa SQLite e storage novos em `/tmp`, contas `.test` separa
 - `vendor/bin/pint --test` nos arquivos PHP desta mudança: passou.
 - E2E direcionado ao aviso e à configuração: 4/4 passaram segundo `frontend_qa` após correção de viewport; E2E de remoção condicional: 2/2 passaram.
 - A rodada completa registrada na validação da Fase 12 passou com 64 testes e 6 skips explicitamente condicionados a integrações externas ausentes. Isso não cobre homologação institucional, integração real nem todos os cenários enumerados no prompt original da Fase 7.
+
+## Revalidação sequencial em 03/11/2026
+
+- `php artisan test`: 189 testes passaram (1.392 assertions) na revalidação de 03/11/2026.
+- `scripts/run-phase7-api-e2e.sh`: 4/4 passaram em Chromium desktop/mobile com API Laravel, SQLite e storage temporários reais; incluiu criação, retomada de rascunho, disciplinas, anexo privado, retry/idempotência e recarga.
+- `npx playwright test e2e/conditional-field-discard.spec.ts e2e/duplicate-warning.spec.ts e2e/duplicate-policy-admin.spec.ts e2e/draft-network-recovery.spec.ts`: 8/8 passaram em Chromium desktop/mobile. Estes quatro specs usam APIs simuladas; a execução API-backed acima é evidência separada para o fluxo real de envio.
+- A validação demonstra o comportamento coberto localmente; não altera as pendências de homologação, regras acadêmicas ou cobertura dos 33 serviços descritas acima.

@@ -81,9 +81,11 @@ export default function AccessScopesPage() {
         setMessage("");
         setIsError(false);
       }
+      return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Não foi possível carregar os escopos.");
       setIsError(true);
+      return false;
     } finally {
       setLoading(false);
     }
@@ -120,9 +122,12 @@ export default function AccessScopesPage() {
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(describeError(payload));
-      setMessage("Acesso concedido e registrado.");
       setForm({ staff_admin_id: "", campus_id: "", course_id: "", sector: "", abilities: ["view_request"], starts_at: localDateTime(), expires_at: "", reason: "" });
-      await load(true);
+      const refreshed = await load(true);
+      if (refreshed) {
+        setMessage("Acesso concedido e registrado.");
+        setIsError(false);
+      }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Não foi possível conceder o acesso.");
       setIsError(true);
@@ -145,9 +150,10 @@ export default function AccessScopesPage() {
       return;
     }
     setCampusForm({ name: "", code: "" });
-    setMessage("Campus cadastrado.");
-    setIsError(false);
-    await load(true);
+    if (await load(true)) {
+      setMessage("Campus cadastrado.");
+      setIsError(false);
+    }
   };
 
   const updateCampusStatus = async (campus: CampusOption) => {
@@ -162,9 +168,10 @@ export default function AccessScopesPage() {
       setIsError(true);
       return;
     }
-    setMessage(campus.is_active ? "Campus desativado." : "Campus ativado.");
-    setIsError(false);
-    await load(true);
+    if (await load(true)) {
+      setMessage(campus.is_active ? "Campus desativado." : "Campus ativado.");
+      setIsError(false);
+    }
   };
 
   const assignCourse = async (event: FormEvent) => {
@@ -180,9 +187,10 @@ export default function AccessScopesPage() {
       setIsError(true);
       return;
     }
-    setMessage("Vínculo do curso atualizado.");
-    setIsError(false);
-    await load(true);
+    if (await load(true)) {
+      setMessage("Vínculo do curso atualizado.");
+      setIsError(false);
+    }
   };
 
   const revoke = async (scope: AccessScope) => {
@@ -194,9 +202,11 @@ export default function AccessScopesPage() {
       setIsError(true);
       return;
     }
-    setMessage("Acesso revogado; o registro foi preservado no histórico.");
-    setIsError(false);
-    await load(true);
+    const refreshed = await load(true);
+    if (refreshed) {
+      setMessage("Acesso revogado; o registro foi preservado no histórico.");
+      setIsError(false);
+    }
   };
 
   const statusLabel = (scope: AccessScope) => {

@@ -180,11 +180,12 @@ function SatisfactionCard({ requestId, token }: { requestId: string; token: stri
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function RequestViewPage() {
-  const { token } = useAuth();
+  const { token, isLoading: authLoading } = useAuth();
   const params = useParams();
   const router = useRouter();
   const [request, setRequest] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   const statusColors: any = {
     pending: "bg-blue-100 text-blue-700 border-blue-200",
@@ -201,24 +202,51 @@ export default function RequestViewPage() {
   };
 
   useEffect(() => {
+    if (authLoading) return;
+
+    const controller = new AbortController();
     const fetchRequest = async () => {
+      const requestId = Array.isArray(params.id) ? params.id[0] : params.id;
+      const authToken = token ?? sessionStorage.getItem('jwt_token');
+
+      if (!requestId) {
+        setLoadError('Identificador do requerimento inválido.');
+        setLoading(false);
+        return;
+      }
+
+      if (!authToken) {
+        router.replace('/login');
+        setLoading(false);
+        return;
+      }
+
       try {
-        const response = await fetch(`/api/requests/${params.id}`, {
-          headers: { 'Authorization': `Bearer ${token}` },
+        const response = await fetch(`/api/requests/${requestId}`, {
+          headers: { 'Authorization': `Bearer ${authToken}` },
+          signal: controller.signal,
         });
+        if (!response.ok) {
+          setLoadError(response.status === 403
+            ? 'Você não tem permissão para visualizar este requerimento.'
+            : 'Não foi possível carregar o requerimento.');
+          return;
+        }
         const data = await response.json();
         setRequest(data);
       } catch (err) {
-        console.error('Erro ao carregar requerimento', err);
+        if (!controller.signal.aborted) {
+          console.error('Erro ao carregar requerimento', err);
+          setLoadError('Erro de conexão ao carregar o requerimento.');
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
 
-    if (params?.id && token) {
-      fetchRequest();
-    }
-  }, [params, token]);
+    void fetchRequest();
+    return () => controller.abort();
+  }, [authLoading, params.id, router, token]);
 
   if (loading) {
     return (
@@ -233,7 +261,7 @@ export default function RequestViewPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F4F6F8]">
         <div className="text-center">
-          <p className="text-gray-500 font-medium">Requerimento não encontrado.</p>
+          <p className="text-gray-500 font-medium">{loadError || 'Requerimento não encontrado.'}</p>
           <button onClick={() => router.back()} className="mt-4 text-emerald-700 font-bold hover:underline">Voltar</button>
         </div>
       </div>
@@ -247,12 +275,12 @@ export default function RequestViewPage() {
       <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100">
 
         {/* Header Verde Petróleo */}
-        <div className="bg-[#004d40] p-6 text-white flex justify-between items-center">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 bg-[#004d40] p-4 text-white sm:gap-4 sm:p-6">
           <button onClick={() => router.back()} className="p-2 hover:bg-white/10 rounded-full transition">
             <ChevronLeft size={24} />
           </button>
-          <h1 className="text-xl font-bold truncate px-4">{request.type?.name || request.subject}</h1>
-          <span className={`px-4 py-1 rounded-full text-[10px] font-black border uppercase tracking-widest ${statusColors[request.status] || 'bg-gray-100'}`}>
+          <h1 className="min-w-0 break-words px-1 text-center text-base font-bold leading-tight sm:px-4 sm:text-xl">{request.type?.name || request.subject}</h1>
+          <span className={`max-w-24 rounded-full border px-2 py-1 text-center text-[9px] font-black uppercase tracking-wide sm:max-w-none sm:px-4 sm:text-[10px] sm:tracking-widest ${statusColors[request.status] || 'bg-gray-100'}`}>
             {statusLabels[request.status] || request.status}
           </span>
         </div>

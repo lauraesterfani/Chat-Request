@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ServiceCatalogEntry;
 use App\Models\TypeRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,7 +18,8 @@ class TypeRequestController extends Controller
      */
     public function index()
     {
-        $typeRequests = TypeRequest::orderBy('name', 'asc')->get();
+        $externalTypeIds = ServiceCatalogEntry::query()->where('channel', 'external')->select('type_request_id');
+        $typeRequests = TypeRequest::where('active', true)->whereNotIn('id', $externalTypeIds)->orderBy('name', 'asc')->get();
         $typeRequests->each(fn (TypeRequest $typeRequest) => $typeRequest->makeHidden(['duplicate_rule_reference']));
 
         return response()->json($typeRequests);
@@ -36,9 +38,10 @@ class TypeRequestController extends Controller
         try {
             // ✨ ATUALIZADO: Adicionado validações para os novos campos
             $validated = $request->validate([
-                'name' => 'required|string|unique:type_requests,name|max:63',
+                'name' => 'required|string|unique:type_requests,name|max:255',
                 'description' => 'nullable|string',
                 'icon' => 'nullable|string',
+                'active' => 'sometimes|boolean',
                 'requires_document' => 'nullable|boolean',
                 'document_instructions' => 'nullable|string',
                 'duplicate_window_days' => 'nullable|integer|min:1|max:365',
@@ -91,9 +94,10 @@ class TypeRequestController extends Controller
 
             // ✨ ATUALIZADO: Adicionado validações para os novos campos no update também
             $validated = $request->validate([
-                'name' => 'required|string|max:63|unique:type_requests,name,'.$id,
+                'name' => 'required|string|max:255|unique:type_requests,name,'.$id,
                 'description' => 'nullable|string',
                 'icon' => 'nullable|string',
+                'active' => 'sometimes|boolean',
                 'requires_document' => 'nullable|boolean',
                 'document_instructions' => 'nullable|string',
                 'duplicate_window_days' => 'nullable|integer|min:1|max:365',

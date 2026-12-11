@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 const articles = [
   {
-    id: "student-article-1", title: "Como solicitar declaração de matrícula", summary: "Veja o que é necessário para solicitar uma declaração.",
+    id: "student-article-1", title: "Como solicitar declaração de matrícula", summary: "Veja o que é necessário para solicitar uma declaração.", related_services: [{ id: "service-student-1", name: "Declaração de Matrícula" }],
     content: "Entre em Meus Pedidos e escolha o serviço. <script>alert('texto ilustrativo')</script>", category: "Matrícula", source_reference: "Referência fictícia de QA", published_at: "2026-10-26T12:00:00.000Z",
   },
   {
@@ -41,6 +41,8 @@ test("aluno abre a base pelo Help, busca e filtra orientações publicadas com c
   await expect(page).toHaveURL(/\/knowledge$/);
   await expect(page.getByRole("heading", { name: "Orientações para estudantes" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Como solicitar declaração de matrícula" })).toBeVisible();
+  await expect(page.getByText("Serviços relacionados")).toBeVisible();
+  await expect(page.getByText("Declaração de Matrícula", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Envio de atestados" })).toBeVisible();
   expect(articleFeedRequests).toContain("Bearer student-knowledge-token");
   expect(articleFeedRequests.length).toBeGreaterThan(0);

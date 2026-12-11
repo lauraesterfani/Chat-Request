@@ -29,6 +29,7 @@ class FormSchemaController extends Controller
     public function published(string $typeId)
     {
         $type = TypeRequest::findOrFail($typeId);
+        abort_unless($type->active, 404);
         $schema = FormSchemaVersion::where('type_request_id', $type->id)->where('status', 'published')->latest('version')->first();
 
         return response()->json(['type_id' => $type->id, 'schema' => $schema?->schema ?? $this->legacySchema(), 'version_id' => $schema?->id, 'version' => $schema?->version]);
@@ -169,7 +170,9 @@ class FormSchemaController extends Controller
             abort(403);
         }
         $data = $request->validate([
-            'type_request_id' => ['required', 'uuid', Rule::exists('type_requests', 'id')],
+            'type_request_id' => $draft
+                ? ['required', 'uuid', Rule::exists('type_requests', 'id')]
+                : ['required', 'uuid', Rule::exists('type_requests', 'id')->where('active', true)],
             'form_schema_version_id' => ['nullable', 'uuid', Rule::exists('form_schema_versions', 'id')],
             'responses' => ['nullable', 'array'],
             'document_ids' => ['nullable', 'array'],

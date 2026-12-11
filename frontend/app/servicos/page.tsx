@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, ExternalLink, FileText, Search } from "lucide-react";
 
@@ -39,9 +40,13 @@ export default function ServicesPage() {
   const [category, setCategory] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [demoMode, setDemoMode] = useState(false);
 
   useEffect(() => {
     let active = true;
+    getJson<{ demo_mode?: boolean }>("/api/health")
+      .then((health) => active && setDemoMode(health.demo_mode === true))
+      .catch(() => {});
     Promise.all([getJson<CatalogEntry[]>("/api/service-catalog"), getJson<KnowledgeArticle[]>("/api/knowledge-articles")])
       .then(([catalog, knowledge]) => {
         if (!active) return;
@@ -64,19 +69,20 @@ export default function ServicesPage() {
   }, [articles, query]);
 
   return (
-    <main id="conteudo-principal" tabIndex={-1} className="min-h-screen bg-slate-50 text-slate-900">
+    <main id="conteudo-principal" tabIndex={-1} className="public-page min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-          <Link href="/" className="text-xl font-bold tracking-tight text-emerald-800">Chat Request</Link>
-          <Link href="/login" className="rounded-full bg-emerald-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800">Acessar conta</Link>
+          <Link href="/" className="inline-flex items-center gap-3 text-lg font-bold tracking-tight text-emerald-800"><Image src="/mascote-chat-request.png" alt="" width={40} height={40} />Chat Request</Link>
+          <Link href="/login" className="rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800">Acessar conta</Link>
         </div>
       </header>
 
       <section className="border-b border-emerald-100 bg-emerald-50 px-5 py-12 sm:px-8">
         <div className="mx-auto max-w-6xl">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-emerald-800">Orientações e serviços</p>
-          <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">Encontre o serviço ou a orientação de que você precisa</h1>
+          <h1 className="max-w-3xl text-3xl font-semibold tracking-tight sm:text-4xl">Serviços acadêmicos</h1>
+          <p className="mt-3 max-w-3xl text-lg font-medium text-slate-700">Encontre o serviço ou a orientação de que você precisa.</p>
           <p className="mt-4 max-w-3xl leading-7 text-slate-600">Consulte as informações publicadas. A disponibilidade e as regras de cada serviço são confirmadas no momento do envio.</p>
+          {demoMode && <p role="status" className="mt-5 max-w-3xl rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-medium leading-relaxed text-amber-950">Catálogo de demonstração: serviços, canais e públicos exibidos são dados fictícios e não representam regras ou calendário institucional.</p>}
           <div className="mt-7 grid gap-3 sm:grid-cols-[1fr_220px]">
             <label className="relative block">
               <span className="sr-only">Buscar serviços e orientações</span>

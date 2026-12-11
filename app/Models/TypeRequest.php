@@ -28,6 +28,7 @@ class TypeRequest extends Model
     protected function casts(): array
     {
         return [
+            'active' => 'boolean',
             'requires_document' => 'boolean',
             'duplicate_window_days' => 'integer',
             'requires_decision' => 'boolean',
@@ -41,7 +42,7 @@ class TypeRequest extends Model
     public function requests(): HasMany
     {
         // Certifique-se de que o Model Request existe e a FK é type_request_id
-        return $this->hasMany(\App\Models\Request::class, 'type_id');
+        return $this->hasMany(Request::class, 'type_id');
     }
 
     /**

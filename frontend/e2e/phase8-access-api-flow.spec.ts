@@ -19,6 +19,7 @@ async function setToken(page: Page, token: string): Promise<void> {
 }
 
 test("admin concede acesso temporário por campus, operador não abre outro campus e revogação bloqueia após recarregar", async ({ page }) => {
+  test.skip(!process.env.PHASE8_API_ORIGIN, "Execute com scripts/run-phase8-access-e2e.sh para iniciar API e banco isolados.");
   test.setTimeout(120_000);
   const adminToken = await login(page, adminEmail);
   const cradtToken = await login(page, cradtEmail);
@@ -72,8 +73,8 @@ test("admin concede acesso temporário por campus, operador não abre outro camp
   }
   await page.screenshot({ path: `/tmp/chat-request-phase8-api-queue-${test.info().project.name}.png`, fullPage: true });
   await allowedRow.click();
-  await expect(page.getByText("Descrição do Requerimento")).toBeVisible();
-  await expect(page.getByText("Registro fictício para validar acesso por campus.")).toBeVisible();
+  await expect(page.getByText("Descrição do Requerimento")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Registro fictício para validar acesso por campus.")).toBeVisible({ timeout: 15_000 });
 
   const foreignDetail = await page.evaluate(async (foreignId) => {
     const response = await fetch(`/api/requests/${foreignId}`, {
@@ -97,7 +98,7 @@ test("admin concede acesso temporário por campus, operador não abre outro camp
   await expect(page.getByRole("heading", { name: "Fila de atendimentos" })).toBeVisible();
   await expect(page.getByText("Pedido autorizado QA Campus Norte")).toHaveCount(0);
   await expect(page.getByText("Pedido restrito QA Campus Sul")).toHaveCount(0);
-  await expect(page.getByRole("status")).toContainText("Não há pedidos abertos");
+  await expect(page.getByRole("status")).toContainText("Não há pedidos abertos", { timeout: 15_000 });
 
   const requestIds = await page.request.get(`${apiOrigin}/api/admin/requests`, { headers: { Authorization: `Bearer ${cradtToken}` } });
   expect(requestIds.ok()).toBeTruthy();

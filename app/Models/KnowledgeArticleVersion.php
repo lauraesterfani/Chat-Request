@@ -17,6 +17,7 @@ class KnowledgeArticleVersion extends Model
         'category', 'audience', 'source_reference', 'created_by', 'created_by_name',
         'reviewed_by', 'reviewed_by_name', 'acted_by', 'acted_by_name',
         'publication_confirmed', 'publication_confirmed_at', 'published_at', 'created_at',
+        'related_service_ids', 'related_form_fields', 'related_template_ids',
     ];
 
     protected function casts(): array
@@ -26,6 +27,9 @@ class KnowledgeArticleVersion extends Model
             'publication_confirmed_at' => 'datetime',
             'published_at' => 'datetime',
             'created_at' => 'datetime',
+            'related_service_ids' => 'array',
+            'related_form_fields' => 'array',
+            'related_template_ids' => 'array',
         ];
     }
 

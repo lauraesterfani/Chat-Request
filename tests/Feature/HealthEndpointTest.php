@@ -12,8 +12,15 @@ class HealthEndpointTest extends TestCase
 
     public function test_public_health_endpoint_exposes_only_basic_availability(): void
     {
-        $this->getJson('/api/health')->assertOk()->assertExactJson(['status' => 'ok']);
-        $this->getJson('/api/health?detailed=true')->assertOk()->assertExactJson(['status' => 'ok']);
+        $this->getJson('/api/health')->assertOk()->assertExactJson(['status' => 'ok', 'demo_mode' => false]);
+        $this->getJson('/api/health?detailed=true')->assertOk()->assertExactJson(['status' => 'ok', 'demo_mode' => false]);
+    }
+
+    public function test_public_health_endpoint_marks_local_environment_as_demo_mode(): void
+    {
+        config(['app.env' => 'local']);
+
+        $this->getJson('/api/health')->assertOk()->assertExactJson(['status' => 'ok', 'demo_mode' => true]);
     }
 
     public function test_detailed_health_is_only_available_to_authenticated_technical_staff(): void

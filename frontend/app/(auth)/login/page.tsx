@@ -60,18 +60,12 @@ export default function StudentLoginPage() {
   if (isLoading) return null;
 
   return (
-    <main id="conteudo-principal" tabIndex={-1} className="min-h-screen w-full flex bg-white font-sans overflow-hidden">
+    <main id="conteudo-principal" tabIndex={-1} className="auth-page min-h-screen w-full flex bg-white font-sans overflow-hidden">
 
       {/* =====================================================
           LADO ESQUERDO - Branding Verde
       ===================================================== */}
-      <div className="hidden lg:flex lg:w-[55%] relative flex-col justify-center items-center p-12 overflow-hidden">
-
-        <div className="absolute inset-0 bg-gradient-to-br from-green-900 to-[#15803d]">
-          <div className="absolute top-[-20%] left-[-10%] w-[700px] h-[700px] bg-green-500/20 rounded-full blur-[120px]"></div>
-          <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-emerald-400/20 rounded-full blur-[100px]"></div>
-          <div className="login-grid-pattern absolute inset-0"></div>
-        </div>
+      <div className="login-brand-panel hidden lg:flex lg:w-[55%] relative flex-col justify-center items-center p-12 overflow-hidden">
 
         <div className="relative z-10 flex flex-col items-center text-center max-w-lg animate-fade-in-up">
           <div className="w-80 h-80 relative mb-8 transform hover:scale-105 transition-transform duration-500">
@@ -80,18 +74,18 @@ export default function StudentLoginPage() {
               alt="Mascote Estudante"
               fill
               sizes="(min-width: 1024px) 320px, 1px"
-              className="object-contain drop-shadow-2xl"
+              className="object-contain"
               priority
             />
           </div>
 
-          <h2 className="text-4xl font-bold text-white mb-4 drop-shadow-sm">Bem-vindo de volta!</h2>
-          <p className="text-green-50 text-lg leading-relaxed font-medium drop-shadow-sm">
-            Acompanhe seus requerimentos e resolva suas pendências acadêmicas sem sair de casa.
+          <h2 className="text-4xl font-semibold text-white mb-4">Um lugar para acompanhar seu atendimento.</h2>
+          <p className="text-emerald-50 text-lg leading-relaxed font-normal">
+            Consulte as etapas, as mensagens da equipe e os documentos ligados a cada pedido.
           </p>
         </div>
 
-        <div className="absolute bottom-8 text-green-200/80 text-sm font-medium">
+        <div className="absolute bottom-8 text-emerald-100 text-sm font-medium">
           ChatRequest © 2025
         </div>
       </div>
@@ -103,7 +97,7 @@ export default function StudentLoginPage() {
       <div className="w-full lg:w-[45%] flex flex-col justify-center items-center px-8 md:px-16 relative bg-white">
         <button
           onClick={() => router.push("/")}
-          className="absolute top-8 left-8 text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-2"
+          className="absolute top-8 left-8 hidden text-slate-600 hover:text-slate-900 transition-colors items-center gap-2 lg:flex"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -133,9 +127,7 @@ export default function StudentLoginPage() {
 
           <div className="flex flex-col items-center mb-10">
             <Link href="/" className="inline-flex items-center gap-2 mb-8 lg:hidden">
-              <div className="w-10 h-10 bg-[#15803d] rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold">CR</span>
-              </div>
+              <Image src="/mascote-chat-request.png" alt="" width={40} height={40} className="mascot-float object-contain" />
               <span className="text-2xl font-bold text-[#0f172a]">ChatRequest</span>
             </Link>
 
@@ -145,7 +137,7 @@ export default function StudentLoginPage() {
 
           {/* ERRO */}
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded-r shadow-sm flex items-start gap-3 animate-shake">
+            <div className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 shadow-sm animate-shake">
               <svg className="h-5 w-5 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
               </svg>

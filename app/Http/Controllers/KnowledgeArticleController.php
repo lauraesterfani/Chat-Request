@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\FormSchemaVersion;
 use App\Models\KnowledgeArticle;
 use App\Models\KnowledgeArticleVersion;
+use App\Models\ResponseTemplate;
+use App\Models\ServiceCatalogEntry;
 use App\Models\StaffAdmin;
+use App\Models\TypeRequest;
 use App\Models\User;
+use App\Services\RequestAccessService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -73,7 +78,12 @@ class KnowledgeArticleController extends Controller
             });
         }
 
-        return response()->json($query->orderByDesc('published_at')->get()->map(function (KnowledgeArticle $article): array {
+        $articles = $query->orderByDesc('published_at')->get();
+        $serviceIds = $articles->flatMap(fn (KnowledgeArticle $article) => $article->publishedVersion?->related_service_ids ?? $article->related_service_ids ?? [])->unique();
+        $publicServiceIds = ServiceCatalogEntry::query()->where('status', 'published')->whereIn('type_request_id', $serviceIds)->select('type_request_id');
+        $services = TypeRequest::query()->where('active', true)->whereIn('id', $publicServiceIds)->get(['id', 'name'])->keyBy('id');
+
+        return response()->json($articles->map(function (KnowledgeArticle $article) use ($services): array {
             $version = $article->publishedVersion;
             $source = $version ?? $article;
 
@@ -85,6 +95,9 @@ class KnowledgeArticleController extends Controller
                 'category' => $source->category,
                 'source_reference' => $source->source_reference,
                 'published_at' => $source->published_at,
+                'related_services' => collect($source->related_service_ids ?? [])->map(fn (string $id) => $services->get($id))->filter()->map(fn (TypeRequest $service) => [
+                    'id' => $service->id, 'name' => $service->name,
+                ])->values(),
             ];
         }));
     }
@@ -123,10 +136,44 @@ class KnowledgeArticleController extends Controller
         return response()->json($articles);
     }
 
+    /** Form options are limited to active services, published fields and templates visible to this editor. */
+    public function editorOptions()
+    {
+        $actor = $this->editor();
+        $sectors = app(RequestAccessService::class)->templateSectors($actor);
+        $types = TypeRequest::query()->where('active', true)->orderBy('name')->get(['id', 'name']);
+        $schemas = FormSchemaVersion::query()->whereIn('type_request_id', $types->pluck('id'))
+            ->where('status', 'published')->orderByDesc('version')->get(['type_request_id', 'schema']);
+
+        $fields = $schemas->groupBy('type_request_id')->map(function ($versions) use ($types): array {
+            $schema = $versions->first()?->schema ?? [];
+            $type = $types->firstWhere('id', $versions->first()?->type_request_id);
+
+            return collect($schema['fields'] ?? [])->map(fn (array $field): array => [
+                'key' => $field['key'], 'label' => $field['label'] ?? $field['key'],
+                'type_request_id' => $type?->id, 'type_name' => $type?->name,
+            ])->values()->all();
+        })->values()->flatten(1);
+
+        foreach ($types as $type) {
+            if (! $schemas->contains('type_request_id', $type->id)) {
+                $fields->push(['key' => 'subject', 'label' => 'Assunto', 'type_request_id' => $type->id, 'type_name' => $type->name]);
+                $fields->push(['key' => 'description', 'label' => 'Descrição', 'type_request_id' => $type->id, 'type_name' => $type->name]);
+            }
+        }
+
+        return response()->json([
+            'services' => $types,
+            'fields' => $fields->values(),
+            'templates' => ResponseTemplate::query()->whereIn('sector', $sectors)->orderBy('title')->get(['id', 'title', 'sector', 'is_active']),
+        ]);
+    }
+
     public function store(Request $request)
     {
         $actor = $this->editor();
         $data = $this->data($request);
+        $this->validateRelationships($data, $actor);
         if ($data['status'] !== 'draft') {
             throw ValidationException::withMessages(['status' => 'Artigos novos precisam começar como rascunho.']);
         }
@@ -150,6 +197,7 @@ class KnowledgeArticleController extends Controller
     {
         $actor = $this->editor();
         $data = $this->data($request);
+        $this->validateRelationships($data, $actor);
 
         $article = DB::transaction(function () use ($actor, $data, $knowledgeArticle): KnowledgeArticle {
             $article = KnowledgeArticle::query()->lockForUpdate()->findOrFail($knowledgeArticle->id);
@@ -252,7 +300,46 @@ class KnowledgeArticleController extends Controller
             'reviewed_by' => ['prohibited'],
             'acted_by' => ['prohibited'],
             'versions' => ['prohibited'],
+            'related_service_ids' => ['sometimes', 'array', 'max:50'],
+            'related_service_ids.*' => ['required', 'uuid', 'distinct'],
+            'related_form_fields' => ['sometimes', 'array', 'max:100'],
+            'related_form_fields.*.type_request_id' => ['required', 'uuid'],
+            'related_form_fields.*.field_key' => ['required', 'string', 'max:100'],
+            'related_template_ids' => ['sometimes', 'array', 'max:50'],
+            'related_template_ids.*' => ['required', 'uuid', 'distinct'],
         ]);
+    }
+
+    private function validateRelationships(array $data, StaffAdmin $actor): void
+    {
+        $serviceIds = array_values(array_unique($data['related_service_ids'] ?? []));
+        if (TypeRequest::query()->where('active', true)->whereIn('id', $serviceIds)->count() !== count($serviceIds)) {
+            throw ValidationException::withMessages(['related_service_ids' => 'Selecione somente serviços ativos.']);
+        }
+
+        $templateIds = array_values(array_unique($data['related_template_ids'] ?? []));
+        $sectors = app(RequestAccessService::class)->templateSectors($actor);
+        if (ResponseTemplate::query()->whereIn('sector', $sectors)->whereIn('id', $templateIds)->count() !== count($templateIds)) {
+            throw ValidationException::withMessages(['related_template_ids' => 'Uma resposta selecionada não está disponível para seu perfil.']);
+        }
+
+        $seenFields = [];
+        foreach ($data['related_form_fields'] ?? [] as $reference) {
+            $pair = $reference['type_request_id'].':'.$reference['field_key'];
+            if (isset($seenFields[$pair])) {
+                throw ValidationException::withMessages(['related_form_fields' => 'Não repita o mesmo campo.']);
+            }
+            $seenFields[$pair] = true;
+            $type = TypeRequest::query()->where('active', true)->find($reference['type_request_id']);
+            if (! $type) {
+                throw ValidationException::withMessages(['related_form_fields' => 'Os campos devem pertencer a um serviço ativo.']);
+            }
+            $version = FormSchemaVersion::query()->where('type_request_id', $type->id)->where('status', 'published')->orderByDesc('version')->first();
+            $schema = $version?->schema ?? ['fields' => [['key' => 'subject'], ['key' => 'description']]];
+            if (! collect($schema['fields'] ?? [])->contains(fn (array $field) => ($field['key'] ?? null) === $reference['field_key'])) {
+                throw ValidationException::withMessages(['related_form_fields' => 'O campo selecionado não pertence ao formulário publicado do serviço.']);
+            }
+        }
     }
 
     private function articleFields(array $data): array
@@ -264,14 +351,21 @@ class KnowledgeArticleController extends Controller
             'category' => isset($data['category']) ? trim($data['category']) : null,
             'audience' => $data['audience'],
             'source_reference' => isset($data['source_reference']) ? trim($data['source_reference']) : null,
+            'related_service_ids' => array_values(array_unique($data['related_service_ids'] ?? [])),
+            'related_form_fields' => array_values($data['related_form_fields'] ?? []),
+            'related_template_ids' => array_values(array_unique($data['related_template_ids'] ?? [])),
         ];
     }
 
     private function assertContentUnchanged(KnowledgeArticle $article, array $data): void
     {
-        foreach (['title', 'summary', 'content', 'category', 'audience', 'source_reference'] as $field) {
+        foreach (['title', 'summary', 'content', 'category', 'audience', 'source_reference', 'related_service_ids', 'related_form_fields', 'related_template_ids'] as $field) {
             $submitted = $this->articleFields($data)[$field];
-            if ($submitted !== $article->getAttribute($field)) {
+            $current = $article->getAttribute($field);
+            if (in_array($field, ['related_service_ids', 'related_form_fields', 'related_template_ids'], true)) {
+                $current ??= [];
+            }
+            if ($submitted !== $current) {
                 throw ValidationException::withMessages([
                     $field => 'Para alterar o conteúdo, salve uma nova revisão como rascunho e envie-a novamente para revisão.',
                 ]);
@@ -303,6 +397,9 @@ class KnowledgeArticleController extends Controller
             'category' => $article->category,
             'audience' => $article->audience,
             'source_reference' => $article->source_reference,
+            'related_service_ids' => $article->related_service_ids ?? [],
+            'related_form_fields' => $article->related_form_fields ?? [],
+            'related_template_ids' => $article->related_template_ids ?? [],
             'created_by' => $authoredVersion?->created_by ?? $actor->id,
             'created_by_name' => $authoredVersion?->created_by_name ?? $actor->name,
             'reviewed_by' => $reviewedBy?->id,
@@ -330,6 +427,9 @@ class KnowledgeArticleController extends Controller
             'category' => $article->category,
             'audience' => $article->audience,
             'source_reference' => $article->source_reference,
+            'related_service_ids' => $article->related_service_ids ?? [],
+            'related_form_fields' => $article->related_form_fields ?? [],
+            'related_template_ids' => $article->related_template_ids ?? [],
             'created_by' => null,
             'created_by_name' => null,
             'reviewed_by' => null,

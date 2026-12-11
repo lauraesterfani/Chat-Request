@@ -72,3 +72,15 @@ Antes de preparar release candidate, preencher e aprovar em ambiente de homologa
 7. responsáveis que assinam cada decisão GO/NO-GO.
 
 Nenhum valor institucional de RPO/RTO, disponibilidade, capacidade, SLA, calendário, retenção, endereço de suporte ou meta de desempenho foi inventado neste documento.
+
+## Revalidação técnica local em 03/11/2026
+
+- `php artisan test`: **189 testes passaram, 1.392 assertions**.
+- Build Next de produção: **passou**. `npx tsc --noEmit --incremental false`: **passou**.
+- Regressão Playwright completa contra Next de produção: **64 passaram e 8 foram pulados**. Os skips correspondem aos cenários que exigem APIs temporárias; scripts dedicados foram executados separadamente: Fase 7 **4/4**, Fase 8 **2/2**, fluxo de anexo/template setorial **2/2**, todos desktop/mobile contra Laravel e SQLite/storage temporários isolados.
+- A revalidação visual do detalhe do requerimento corrigiu título truncado e campo de mensagem estreito no mobile. Em 1440×1000 e 390×844, o título longo aparece completo, o chat ocupa a largura disponível e a prévia privada do anexo carrega com Bearer, HTTP 200 `image/png` e dimensões válidas. Sem overflow ou erros de console/rede.
+- E2Es por fase repetidos: Fase 7 mocks de UI **8/8**; Fase 9 **10/10**, recuperação **1 pedido/schema/evento/anexo**; Fase 10 **6/6**; Fase 11 **16/16**. Os cenários de UI usam fixtures simuladas quando indicado nos relatórios; os contratos de API são cobertos separadamente por Laravel.
+- `composer audit --locked --no-interaction`: **zero advisories** após `symfony/mime` 7.4.22. `npm audit --audit-level=low` em `frontend/`: **zero vulnerabilidades** após atualizar a árvore para `minimatch` 11.0.4 via override.
+- `npm run lint`: **zero erros, 73 avisos**. `vendor/bin/pint --test` global: **não passou**, baseline de 44 questões em 209 arquivos; Pint direcionado aos 21 arquivos PHP alterados passou.
+- `git diff --check`: **passou**. Os manifestos Node redundantes da raiz e duas classes PSR-4 sem referências foram removidos; `composer dump-autoload` passou sem avisos PSR-4.
+- A CI continua apenas configurada no repositório local: execução remota, MySQL, provedor institucional/SUAP, SMTP real, acessibilidade manual e homologação não foram executados. O estado final permanece MVP validado localmente e **NO-GO para dados reais/produção**, conforme escopo e gates institucionais.

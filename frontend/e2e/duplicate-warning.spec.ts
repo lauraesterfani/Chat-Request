@@ -15,6 +15,7 @@ test("avisa sobre um pedido próprio e exige confirmação antes de continuar", 
   await page.route("**/api/**", async (route) => {
     const url = new URL(route.request().url());
     const json = (value: unknown, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(value) });
+    if (url.pathname === "/api/health") return json({ status: "ok", demo_mode: false });
     if (url.pathname === "/api/me") return json({ user: { id: "student-qa", name: "Aluno QA", role: "student", must_change_password: false } });
     if (url.pathname === "/api/notifications") return json({ data: [] });
     if (url.pathname === "/api/notifications/count") return json({ unread: 0 });

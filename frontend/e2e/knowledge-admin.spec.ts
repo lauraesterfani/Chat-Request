@@ -21,6 +21,11 @@ test("admin cria rascunho, envia para revisão e publica com confirmação e fon
     const request = route.request();
     const url = new URL(request.url());
     const json = (body: unknown, status = 200) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (url.pathname.endsWith("/editor-options")) return json({
+      services: [{ id: "service-qa-1", name: "Serviço fictício de QA" }],
+      fields: [{ type_request_id: "service-qa-1", type_name: "Serviço fictício de QA", key: "course_code", label: "Código do curso" }],
+      templates: [{ id: "template-qa-1", title: "Resposta fictícia", sector: "CRADT", is_active: true }],
+    });
     if (request.method() === "POST" || request.method() === "PUT") {
       const input = request.postDataJSON() as Record<string, unknown>;
       const current = request.method() === "PUT"
@@ -76,6 +81,9 @@ test("admin cria rascunho, envia para revisão e publica com confirmação e fon
   await page.getByLabel("Título", { exact: true }).fill("Orientação fictícia de QA");
   await page.getByLabel("Resumo", { exact: true }).fill("Resumo demonstrativo para validar a revisão.");
   await page.getByLabel("Orientação em texto simples").fill("Conteúdo fictício. Não é uma regra institucional.");
+      await page.getByLabel("Serviço fictício de QA", { exact: true }).check();
+      await page.getByLabel("Serviço fictício de QA · Código do curso", { exact: true }).check();
+      await page.getByLabel(/Resposta fictícia/).check();
   await page.getByRole("button", { name: "Salvar rascunho" }).click();
   await expect(page.getByText("Rascunho salvo.", { exact: true })).toBeVisible();
   await page.getByLabel("Fonte ou referência").fill("Referência fictícia exclusiva para teste");
@@ -93,6 +101,7 @@ test("admin cria rascunho, envia para revisão e publica com confirmação e fon
   await page.getByRole("button", { name: "Publicar versão revisada" }).click();
   await expect(page.getByText("Orientação publicada.", { exact: true })).toBeVisible();
   expect(articles[0]).toMatchObject({ status: "published", source_reference: "Referência fictícia exclusiva para teste" });
+  expect(articles[0]).toMatchObject({ related_service_ids: ["service-qa-1"], related_form_fields: [{ type_request_id: "service-qa-1", field_key: "course_code" }], related_template_ids: ["template-qa-1"] });
   await expect(page.getByRole("heading", { name: "Última versão publicada · v3" })).toBeVisible();
   await expect(page.getByText("Histórico de versões (3)")).toBeVisible();
 

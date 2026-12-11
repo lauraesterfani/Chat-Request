@@ -35,7 +35,7 @@ export default function LandingPage() {
       <header className={styles.siteHeader}>
         <div className={styles.headerInner}>
           <Link href="/" className={styles.brand} aria-label="Chat Request, início">
-            <span className={styles.brandSymbol} aria-hidden="true">CR</span>
+            <Image src="/mascote-chat-request.png" alt="" width={44} height={44} priority className={`${styles.brandMascot} mascot-float`} />
             <span className={styles.brandText}><strong>Chat Request</strong><small>Atendimento acadêmico</small></span>
           </Link>
           <nav aria-label="Navegação principal" className={styles.primaryNav}>
@@ -49,7 +49,6 @@ export default function LandingPage() {
       <main id="conteudo-principal" tabIndex={-1}>
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={styles.heroInner}>
-            <p className={styles.eyebrow}><span className={styles.eyebrowDot} aria-hidden="true" />Atendimento acadêmico digital</p>
             <h1 id="hero-title">Chat Request.<br />Seu requerimento tem <em>um caminho claro.</em></h1>
             <p className={styles.heroDescription}>Consulte os serviços, envie documentos e acompanhe as respostas em um único atendimento. Do primeiro passo ao retorno da equipe, tudo permanece junto do seu pedido.</p>
             <div className={styles.heroActions}>
@@ -61,7 +60,7 @@ export default function LandingPage() {
 
           <div className={styles.previewFrame} aria-label="Exemplo ilustrativo de um atendimento no Chat Request">
             <div className={styles.previewTopbar}>
-              <div className={styles.previewIdentity}><span className={styles.previewLogo} aria-hidden="true">CR</span><span><strong>Chat Request</strong><small>Exemplo de acompanhamento</small></span></div>
+              <div className={styles.previewIdentity}><Image src="/mascote-chat-request.png" alt="" width={40} height={40} className={`${styles.previewLogo} mascot-float`} /><span><strong>Chat Request</strong><small>Exemplo de acompanhamento</small></span></div>
               <span className={styles.previewPill}>Conteúdo ilustrativo</span>
             </div>
             <div className={styles.previewContent}>
@@ -85,7 +84,6 @@ export default function LandingPage() {
 
         <section id="como-funciona" className={styles.processSection} aria-labelledby="process-title">
           <div className={styles.sectionHeading}>
-            <p className={styles.sectionEyebrow}>Do começo ao acompanhamento</p>
             <h2 id="process-title">Menos passos soltos. Mais clareza no atendimento.</h2>
             <p>O Chat Request reúne as ações essenciais do requerimento em uma sequência fácil de acompanhar.</p>
           </div>
@@ -102,7 +100,6 @@ export default function LandingPage() {
         <section className={styles.featuresSection} aria-labelledby="features-title">
           <div className={styles.featuresInner}>
             <div className={styles.featuresIntro}>
-              <p className={styles.sectionEyebrow}>O que fica no mesmo lugar</p>
               <h2 id="features-title">Um pedido com contexto, não uma conversa perdida.</h2>
               <p>Informação suficiente para enviar, acompanhar e compreender cada atendimento.</p>
               <Link href="/servicos" className={styles.inlineLink}>Explorar o catálogo <ArrowRight size={18} aria-hidden="true" /></Link>
@@ -120,7 +117,6 @@ export default function LandingPage() {
 
         <section className={styles.rolesSection} aria-labelledby="roles-title">
           <div className={styles.sectionHeading}>
-            <p className={styles.sectionEyebrow}>Uma plataforma, papéis distintos</p>
             <h2 id="roles-title">Cada pessoa vê o que precisa para seguir.</h2>
             <p>O atendimento é compartilhado, mas o acesso respeita a função de cada perfil.</p>
           </div>
@@ -142,7 +138,7 @@ export default function LandingPage() {
 
         <section className={styles.ctaSection} aria-labelledby="cta-title">
           <div className={styles.ctaInner}>
-            <div><p className={styles.ctaEyebrow}>Comece pelas orientações</p><h2 id="cta-title">O próximo passo do seu pedido começa aqui.</h2><p>Veja os serviços publicados e prepare as informações antes de entrar na plataforma.</p></div>
+            <div><h2 id="cta-title">O próximo passo do seu pedido começa aqui.</h2><p>Veja os serviços publicados e prepare as informações antes de entrar na plataforma.</p></div>
             <Link href="/servicos" className={styles.ctaAction}>Ver serviços <ArrowUpRight size={19} aria-hidden="true" /></Link>
           </div>
         </section>

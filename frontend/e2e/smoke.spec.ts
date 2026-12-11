@@ -50,6 +50,10 @@ test.describe("smoke público do Chat Request", () => {
   });
 
   test("catálogo público mostra serviços e orientações publicados", async ({ page }) => {
+    await page.route("**/api/health", async (route) => route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({ status: "ok", demo_mode: true }),
+    }));
     await page.route("**/api/service-catalog", async (route) => route.fulfill({
       contentType: "application/json",
       body: JSON.stringify([{
@@ -65,6 +69,7 @@ test.describe("smoke público do Chat Request", () => {
 
     await page.goto("/servicos");
     await expect(page.getByRole("heading", { name: "Catálogo de serviços" })).toBeVisible();
+    await expect(page.getByRole("status")).toContainText("Catálogo de demonstração");
     await expect(page.getByText("Declaração de matrícula")).toBeVisible();
     await expect(page.getByText("Como acompanhar")).toBeVisible();
     await page.getByRole("textbox", { name: "Buscar serviços e orientações" }).fill("declaração");

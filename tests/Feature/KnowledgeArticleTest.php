@@ -3,10 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\Course;
+use App\Models\FormSchemaVersion;
 use App\Models\KnowledgeArticle;
 use App\Models\KnowledgeArticleVersion;
+use App\Models\ResponseTemplate;
+use App\Models\ServiceCatalogEntry;
 use App\Models\StaffAccessScope;
 use App\Models\StaffAdmin;
+use App\Models\TypeRequest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LogicException;
@@ -18,7 +22,10 @@ class KnowledgeArticleTest extends TestCase
 
     public function test_public_feed_exposes_only_public_published_articles(): void
     {
-        $this->published('Como acompanhar', 'public');
+        $article = $this->published('Como acompanhar', 'public');
+        $service = TypeRequest::create(['name' => 'Declaração de Matrícula', 'description' => 'Serviço de QA', 'active' => true]);
+        ServiceCatalogEntry::create(['type_request_id' => $service->id, 'channel' => 'digital', 'status' => 'published']);
+        $article->update(['related_service_ids' => [$service->id]]);
         $this->published('Orientação autenticada', 'authenticated');
         $this->published('Nota interna', 'internal');
         KnowledgeArticle::create(['title' => 'Rascunho', 'summary' => 'Ainda privado', 'content' => 'Conteúdo interno', 'status' => 'review', 'audience' => 'public']);
@@ -26,7 +33,8 @@ class KnowledgeArticleTest extends TestCase
         $this->getJson('/api/knowledge-articles')
             ->assertOk()
             ->assertJsonCount(1)
-            ->assertJsonPath('0.title', 'Como acompanhar');
+            ->assertJsonPath('0.title', 'Como acompanhar')
+            ->assertJsonPath('0.related_services.0.name', 'Declaração de Matrícula');
     }
 
     public function test_authenticated_feed_exposes_only_authenticated_published_articles_to_students(): void
@@ -83,6 +91,55 @@ class KnowledgeArticleTest extends TestCase
         } catch (LogicException $exception) {
             $this->assertSame('Versões de artigos não podem ser removidas pela aplicação.', $exception->getMessage());
         }
+    }
+
+    public function test_article_relationships_are_validated_saved_and_snapshotted_per_version(): void
+    {
+        $actor = $this->staff('cradt', 'article-links@example.test', '90000008830');
+        $service = TypeRequest::create(['name' => 'Serviço de QA', 'description' => 'Fictício', 'active' => true]);
+        FormSchemaVersion::create([
+            'type_request_id' => $service->id, 'version' => 1, 'status' => 'published',
+            'schema' => ['fields' => [['key' => 'subject', 'label' => 'Assunto'], ['key' => 'course_code', 'label' => 'Código do curso']]],
+            'change_summary' => 'Versão fictícia publicada para teste', 'published_at' => now(),
+        ]);
+        $template = ResponseTemplate::create([
+            'title' => 'Resposta de QA', 'content' => 'Texto fictício', 'is_active' => true, 'sector' => 'CRADT',
+        ]);
+        $payload = [
+            ...$this->payload('draft'),
+            'related_service_ids' => [$service->id],
+            'related_form_fields' => [['type_request_id' => $service->id, 'field_key' => 'course_code']],
+            'related_template_ids' => [$template->id],
+        ];
+
+        $created = $this->actingAs($actor, 'staff_admins')->postJson('/api/admin/knowledge-articles', $payload)
+            ->assertCreated()
+            ->assertJsonPath('related_service_ids.0', $service->id)
+            ->assertJsonPath('related_template_ids.0', $template->id);
+        $firstVersion = KnowledgeArticleVersion::query()->where('knowledge_article_id', $created->json('id'))->firstOrFail();
+        $this->assertSame('course_code', $firstVersion->related_form_fields[0]['field_key']);
+
+        $updated = $this->actingAs($actor, 'staff_admins')->putJson('/api/admin/knowledge-articles/'.$created->json('id'), [
+            ...$payload, 'status' => 'review', 'related_form_fields' => [],
+        ])->assertOk();
+        $versions = KnowledgeArticleVersion::query()->where('knowledge_article_id', $updated->json('id'))->orderBy('version')->get();
+        $this->assertSame('course_code', $versions[0]->related_form_fields[0]['field_key']);
+        $this->assertSame([], $versions[1]->related_form_fields);
+    }
+
+    public function test_related_form_field_must_exist_in_a_published_schema_and_editor_options_are_protected(): void
+    {
+        $actor = $this->staff('cradt', 'article-links-validation@example.test', '90000008831');
+        $service = TypeRequest::create(['name' => 'Serviço de QA', 'description' => 'Fictício', 'active' => true]);
+
+        $this->getJson('/api/admin/knowledge-articles/editor-options')->assertUnauthorized();
+        $this->actingAs($actor, 'staff_admins')->getJson('/api/admin/knowledge-articles/editor-options')
+            ->assertOk()->assertJsonFragment(['id' => $service->id, 'name' => 'Serviço de QA']);
+
+        $this->actingAs($actor, 'staff_admins')->postJson('/api/admin/knowledge-articles', [
+            ...$this->payload('draft'),
+            'related_form_fields' => [['type_request_id' => $service->id, 'field_key' => 'not_a_published_field']],
+        ])->assertUnprocessable()->assertJsonValidationErrors('related_form_fields');
     }
 
     public function test_cradt_submits_review_and_global_admin_publishes_a_separate_version(): void

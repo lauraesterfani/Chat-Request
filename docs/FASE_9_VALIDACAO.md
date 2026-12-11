@@ -43,3 +43,9 @@ Executado em 26/10/2026: `scripts/phase9-restore-drill.sh` migrou um SQLite novo
 ## Fontes e limites
 
 O inventário referencia a Lei nº 13.709/2018 no texto compilado do Planalto e a página oficial de legislação interna do IFPE com a Resolução CONSUP/IFPE nº 124/2022. Revisão em 26/10/2026. Isso não substitui avaliação do encarregado/jurídico nem confirma política do sistema. Base legal por finalidade, prazo arquivístico, tratamento de dados de saúde/menores, canal do encarregado e processo de incidente continuam pendentes.
+
+## Revalidação local em 03/11/2026
+
+- `php artisan test --filter='AuditAppendOnlyTest|PrivacyDataRequestTest|PrivacyNoticeTest|RetentionSimulationTest|DocumentPrivateStorageTest|DocumentAccessAuditTest'`: **13 testes passaram, 209 assertions**.
+- `bash scripts/phase9-restore-drill.sh`: **passou**; restaurou fixture isolada contendo um pedido, schema, evento e anexo íntegro, com zero jobs pendentes. Duração observada: 5 s. Não é backup institucional e não mede RPO/RTO.
+- E2E da interface (`privacy-notice-versioning.spec.ts` e `privacy-data-requests.spec.ts`): **10/10 passaram** em Chromium desktop/mobile. Estes specs usam APIs simuladas; autorização/persistência dos endpoints foi testada separadamente pelos testes Laravel.

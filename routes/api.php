@@ -36,7 +36,10 @@ use Illuminate\Support\Facades\Schema;
 |--------------------------------------------------------------------------
 */
 Route::get('/', fn () => response()->json(['api' => 'Online', 'status' => 'OK']));
-Route::get('/health', fn () => response()->json(['status' => 'ok']));
+Route::get('/health', fn () => response()->json([
+    'status' => 'ok',
+    'demo_mode' => config('app.env') === 'local',
+]));
 
 Route::middleware(['auth:staff_admins', 'password.changed', 'role:staff'])->get('/health/detailed', function () {
     $dbOk = true;
@@ -132,6 +135,7 @@ Route::middleware(['auth:staff_admins', 'password.changed', 'role:admin,cradt'])
     Route::put('/type-requests/{id}', [TypeRequestController::class, 'update']);
     Route::delete('/type-requests/{id}', [TypeRequestController::class, 'destroy']);
     Route::get('/admin/knowledge-articles', [KnowledgeArticleController::class, 'adminIndex']);
+    Route::get('/admin/knowledge-articles/editor-options', [KnowledgeArticleController::class, 'editorOptions']);
     Route::post('/admin/knowledge-articles', [KnowledgeArticleController::class, 'store']);
     Route::put('/admin/knowledge-articles/{knowledgeArticle}', [KnowledgeArticleController::class, 'update']);
     Route::get('/admin/service-opening-windows', [ServiceOpeningWindowController::class, 'index']);

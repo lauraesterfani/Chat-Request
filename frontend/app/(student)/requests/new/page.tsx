@@ -82,6 +82,7 @@ export default function NewRequestPage() {
   const [duplicateMatches, setDuplicateMatches] = useState<DuplicateMatch[]>([]);
   const [duplicateMode, setDuplicateMode] = useState<"warn" | "block">("warn");
   const [duplicateAcknowledged, setDuplicateAcknowledged] = useState(false);
+  const [demoMode, setDemoMode] = useState(false);
 
   const token = () => sessionStorage.getItem("jwt_token") ?? "";
   const selected = useMemo(() => types.find((item) => item.id === typeId), [types, typeId]);
@@ -96,6 +97,12 @@ export default function NewRequestPage() {
   useEffect(() => { if (error) errorRef.current?.focus(); }, [error]);
 
   useEffect(() => {
+    fetch("/api/health").then(async (response) => {
+      if (response.ok) {
+        const health: { demo_mode?: boolean } = await response.json();
+        setDemoMode(health.demo_mode === true);
+      }
+    }).catch(() => {});
     fetch("/api/type-requests", { headers: { Authorization: `Bearer ${token()}` } }).then(async (response) => response.ok && setTypes(await response.json()));
     fetch("/api/enrollments/active", { headers: { Authorization: `Bearer ${token()}` } }).then(async (response) => {
       if (!response.ok) { setError("Não foi possível carregar suas matrículas. Atualize a página antes de enviar."); return; }
@@ -397,6 +404,7 @@ export default function NewRequestPage() {
           <p className="text-sm font-medium text-emerald-100">Solicitações acadêmicas</p>
           <h1 className="mt-1 text-2xl font-bold">Novo requerimento</h1>
           <p className="mt-2 text-sm text-emerald-50">{reviewing ? "Confira os dados antes de confirmar o envio." : "Preencha com calma; suas respostas ficam salvas como rascunho."}</p>
+          {demoMode && <p role="status" className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-medium leading-relaxed text-amber-950">Ambiente local de demonstração: serviços e períodos de atendimento são fictícios e não representam o calendário oficial.</p>}
           {!reviewing && <Link href="/requests/drafts" className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-emerald-200 px-4 text-sm font-semibold text-white hover:bg-white/10">Ver meus rascunhos</Link>}
         </header>
         <form onSubmit={reviewing ? submit : reviewRequest} className="space-y-6 p-5 sm:p-8">
