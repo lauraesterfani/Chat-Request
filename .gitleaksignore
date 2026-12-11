@@ -1,0 +1,5 @@
+# False positives: generated test idempotency keys are detected as generic API keys.
+# Fingerprints are limited to these fixtures; all other findings remain enabled.
+86981ad8256080b6dbe8d070fd62ff94a7d28ed6:tests/Feature/DynamicFormTest.php:generic-api-key:307
+71adbf144b96ebee8acd11dcdb93a4db5c6628c8:tests/Feature/EnrollmentSelectionTest.php:generic-api-key:122
+6a84139e3cc95efa7870e3cfb0c6d3a370d0f079:tests/Feature/DynamicFormTest.php:generic-api-key:124
