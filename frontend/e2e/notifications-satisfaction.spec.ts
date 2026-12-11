@@ -7,7 +7,10 @@ test("aluno encontra convite de satisfação e filtra notificações por categor
   const notificationRequests: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
-  page.on("requestfailed", (request) => failedRequests.push(request.url()));
+  page.on("requestfailed", (request) => {
+    // Next.js can cancel an in-flight route prefetch when the user opens that link.
+    if (request.failure()?.errorText !== "net::ERR_ABORTED") failedRequests.push(request.url());
+  });
 
   await page.addInitScript(() => sessionStorage.setItem("jwt_token", "student-token"));
   await page.route("**/api/me", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ id: "student-1", name: "Estudante QA", email: "qa@example.test", role: "student" }) }));

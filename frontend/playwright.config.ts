@@ -18,7 +18,14 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium-desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "chromium-mobile", use: { ...devices["iPhone 13"], browserName: "chromium" } },
+    {
+      name: "chromium-mobile",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+      },
+    },
   ],
   webServer: externalServers ? undefined : {
     command: "npm run start -- --hostname 127.0.0.1 --port 3000",

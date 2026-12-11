@@ -85,7 +85,8 @@ test("admin cadastra campus, associa curso e preserva início local da concessã
   await page.getByLabel("Justificativa").fill("Cobertura temporária de teste.");
   await page.getByRole("button", { name: "Conceder acesso" }).click();
   await expect(page.getByText("Acesso concedido e registrado.")).toBeVisible();
-  expect(submittedGrant.value?.starts_at).toBe(new Date(localStartValue).toISOString());
+  const expectedStart = await page.evaluate((value) => new Date(value).toISOString(), localStartValue);
+  expect(submittedGrant.value?.starts_at).toBe(expectedStart);
   expect(submittedGrant.value?.starts_at).toBeTruthy();
   await expect(page.getByText("Agendado")).toBeVisible();
   await expect(page.getByRole("button", { name: "Revogar" })).toBeVisible();

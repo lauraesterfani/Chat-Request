@@ -127,10 +127,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 aria-label="Abrir menu da conta"
                 aria-expanded={open}
                 onClick={() => setOpen(!open)}
-                className="flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-2 font-semibold text-sm text-white hover:bg-white/10 sm:px-3 group"
+                className="flex min-h-11 min-w-0 max-w-[6rem] items-center gap-1 rounded-lg px-1 font-semibold text-sm text-white hover:bg-white/10 sm:max-w-none sm:gap-2 sm:px-3 group"
               >
                 {/* Nome do usuário: branco se admin/staff ou rota /request, verde se aluno */}
-                <span className="max-w-36 truncate text-white sm:max-w-48" title={user.name}>{user.name.split(" ")[0]}</span>
+                <span className="max-w-14 truncate text-white sm:max-w-48" title={user.name}>{user.name.split(" ")[0]}</span>
                 <ChevronDown
                   size={20}
                   className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}
