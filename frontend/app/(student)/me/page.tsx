@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Send, XCircle, Loader2, FilePlus2, ClipboardList, CheckCircle2 } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 const API_BASE = '/api';
 type Option = { label: string; action: string; value?: unknown; icon?: React.ReactNode };
@@ -37,6 +38,7 @@ function isVisible(field: FormField, answers: Record<string, unknown>) {
 }
 
 export default function GuidedChatPage() {
+  const router = useRouter();
   const { token, user } = useAuth();
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -273,7 +275,7 @@ export default function GuidedChatPage() {
     else if (option.action === 'show_review') { userMessage(option.label); askNextField(formFields.length, answers); }
     else if (option.action === 'confirm_request') { userMessage(option.label); await submitRequest(); }
     else if (option.action === 'acknowledge_duplicate') { setDuplicateAcknowledged(true); userMessage(option.label); setTimeout(() => void submitRequest(), 0); }
-    else if (option.action === 'open_request' && option.value) window.location.href = `/requests/visualizar/${option.value}`;
+    else if (option.action === 'open_request' && option.value) router.push(`/requests/acesso/${option.value}`);
     else if (option.action === 'cancel_flow') cancelFlow();
     else if (option.action === 'view_requests') {
       userMessage(option.label); setLoading(true);
